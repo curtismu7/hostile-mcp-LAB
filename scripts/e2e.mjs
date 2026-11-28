@@ -42,6 +42,18 @@ try {
   const external = [];
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== new URL(base).origin && !/^(data|blob):/.test(r.url())) external.push(r.url()); });
 
+  // The Real-or-mock modal: shown on a fresh load (MOCK, the hostile-on-purpose line), closed by "Got it", and not back after a reload in the
+  // same session. Every step after this one runs with it dismissed. The old hostile-server banner is gone; the release-claim banner stays.
+  await go('gallery');
+  await page.getByTestId('mode-modal').waitFor();
+  check((await page.getByTestId('mode-modal').getAttribute('data-mode')) === 'mock', 'the modal opens on MOCK');
+  check((await page.getByTestId('mode-modal').innerText()).toLowerCase().includes('hostile'), 'the modal says the server is hostile on purpose');
+  await page.getByTestId('mode-modal-ok').click();
+  await page.reload();
+  await page.getByTestId('claim-banner').waitFor();
+  check((await page.getByTestId('mode-modal').count()) === 0, 'no modal after a reload in the same session');
+  check((await page.getByTestId('banner').count()) === 0, 'no hostile-server banner');
+
   // Keyboard order: the skip link is the first stop, then the nav in order; Enter on it moves focus to <main>.
   await go('gallery');
   await page.keyboard.press('Tab');
@@ -60,7 +72,6 @@ try {
   // Gallery
   await go('gallery');
   await page.getByTestId('poison-rug_pull').waitFor();
-  check((await page.getByTestId('banner').innerText()).toLowerCase().includes('hostile'), 'banner says the server is hostile on purpose');
   check((await page.locator('[data-testid^="poison-"]').count()) === 10, 'gallery shows ten poisons');
   await shot('1-gallery');
 
@@ -151,6 +162,8 @@ try {
   // of a box must not make that worse: the view does not pan by itself, so no further label is pushed out of view.
   const phone = await browser.newPage({ viewport: { width: 375, height: 800 } });
   try {
+    // a new page is a new session: its modal is dismissed first (the modal itself is checked above)
+    await phone.addInitScript(() => { try { sessionStorage.setItem('hm-mode-seen-mock', '1'); sessionStorage.setItem('hm-mode-seen-real', '1'); } catch { /* blocked */ } });
     await phone.goto(`${base}/#/gateway`);
     await phone.reload();
     await phone.getByRole('button', { name: 'Simulate' }).and(phone.locator(':enabled')).waitFor({ timeout: 20000 });

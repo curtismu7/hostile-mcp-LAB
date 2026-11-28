@@ -1,5 +1,5 @@
 import React from "react";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App, { PAGES } from "./App.jsx";
@@ -8,25 +8,29 @@ import { catalog, mockFetch } from "./test/fixtures.js";
 beforeEach(() => { window.location.hash = ""; localStorage.clear(); vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog }))); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-test("the hostile-server banner is on screen on every page", async () => {
+test("the mode modal carries the hostile-on-purpose line over every page, and the old hostile-server banner is gone", async () => {
   render(<App />);
   for (const [id, label] of PAGES) {
     await userEvent.click(screen.getByRole("link", { name: label }));
-    expect(screen.getByTestId("banner")).toHaveTextContent(/deliberately hostile/i);
-    expect(screen.getByTestId("banner")).toHaveTextContent(/inert/i);
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/MOCK/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/deliberately hostile/i);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/inert/i);
+    expect(screen.queryByTestId("banner")).toBeNull();
+    expect(document.querySelector("main > .banner")).toBeNull();
     expect(screen.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
     expect(window.location.hash).toBe(`#/${id}`);
   }
 });
 
-test("page order: the shell bar first, then main with the hostile-server banner as its first child, the claim banner right below", async () => {
+test("page order: the shell bar first, then main with the release-claim banner as its first child (the mode modal sits beside main)", async () => {
   render(<App />);
   const bar = document.querySelector("header.shell-bar");
   const main = document.querySelector("main#main");
   expect(bar).not.toBeNull();
   expect(bar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(main.firstElementChild).toBe(screen.getByTestId("banner"));
-  expect(screen.getByTestId("banner").nextElementSibling).toBe(screen.getByTestId("claim-banner"));
+  expect(main.firstElementChild).toBe(screen.getByTestId("claim-banner"));
+  expect(main.contains(screen.getByTestId("mode-modal"))).toBe(false);
   expect(within(bar).getByRole("navigation", { name: "Pages" })).toHaveClass("shell-nav");
   expect(within(bar).getByTestId("top-menu")).toHaveClass("shell-right");
   expect(within(bar).getByTestId("mode-badge")).toHaveTextContent("Mock");
@@ -70,13 +74,42 @@ test("the presenter toggle and the theme button set their flags on the document"
   expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
-test("the hosted-mock banner shows only when /api/health reports mock-only", async () => {
+test("the hosted build says Hosted, simulated in the Mock modal; the local build does not; no mock-banner element remains", async () => {
   vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/health": { mode: "mock-only" } })));
   render(<App />);
-  expect(await screen.findByTestId("mock-banner")).toHaveTextContent("Hosted, simulated: sample data only, nothing leaves this server");
+  await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent("Hosted, simulated: sample data only, nothing leaves this server"));
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/deliberately hostile/);
+  expect(screen.queryByTestId("mock-banner")).toBeNull();
   cleanup();
   vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/health": { state: "ready" } })));
   render(<App />);
-  await screen.findByTestId("banner");
-  expect(screen.queryByTestId("mock-banner")).toBeNull();
+  await screen.findByTestId("mode-modal");
+  expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/Hosted, simulated/);
+});
+
+test("Got it closes the modal for the session and a remount does not bring it back; the release-claim banner stays", async () => {
+  const { unmount } = render(<App />);
+  fireEvent.click(await screen.findByTestId("mode-modal-ok"));
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
+  expect(screen.getByTestId("claim-banner")).toBeInTheDocument();
+  unmount();
+  render(<App />);
+  await screen.findByTestId("claim-banner");
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
+});
+
+test("a server that says Real shows REAL (held /api/info: MOCK first), even after MOCK was dismissed", async () => {
+  const { unmount } = render(<App />);
+  fireEvent.click(await screen.findByTestId("mode-modal-ok"));
+  unmount();
+  let release;
+  const held = new Promise((r) => { release = r; });
+  const inner = mockFetch({ "GET /api/catalog": catalog, "GET /api/info": { source: "real", realAvailable: true } });
+  vi.stubGlobal("fetch", vi.fn(async (url, init = {}) => { if (url === "/api/info") await held; return inner(url, init); }));
+  render(<App />);
+  await screen.findByTestId("claim-banner");
+  expect(screen.queryByTestId("mode-modal")).toBeNull(); // MOCK was dismissed
+  release();
+  await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/no live version/);
 });

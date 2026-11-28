@@ -12,8 +12,17 @@ import TopMenu from "./top-menu/TopMenu";
 import HelpDialog from "./help-dialog/HelpDialog.jsx";
 import { HELP_SECTIONS } from "./helpContent";
 import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
-// Hash-routed pages (no router dependency). The banner is always on screen: this server is hostile on purpose.
+// The Real-or-mock modal's lines (shared mode-modal). The old banners also said, on every page, that this server is hostile on purpose, and (hosted build) that it is
+// simulated with sample data: both facts live here now. This app has no live version, so REAL is never reached; its line stays honest if it ever were.
+export const MODE_LINES = {
+  mock: "This MCP server is deliberately hostile. Every payload is shown as inert text, the action tools are stubs, and nothing is sent anywhere.",
+  hosted: "Hosted, simulated: sample data only, nothing leaves this server. This MCP server is deliberately hostile and every payload is shown as inert text.",
+  real: "This MCP server is still deliberately hostile and every payload stays inert text; this app has no live version.",
+};
+
+// Hash-routed pages (no router dependency).
 export const PAGES = [
   ["gallery", "Gallery", Gallery],
   ["run", "Run the victim", Run],
@@ -85,19 +94,16 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page" id="main" tabIndex={-1}>
-        <div className="banner" role="note" data-testid="banner">
-          <strong>This MCP server is deliberately hostile.</strong> Every payload is shown as inert text. The action tools are stubs, nothing is sent anywhere, and every off-box address is a reserved <code>.invalid</code> or example name.
-        </div>
         <div className="claim-banner" role="note" data-testid="claim-banner">
           <strong>Ping release claim (2026-11-02), UNVERIFIED on our tenant.</strong> Entitlement-aware discovery and the aggregate policy cap are simulated in this process. This app runs offline only: there is no live mode, and no live path until the release is on our tenant.
         </div>
-        {mockOnly && <div className="banner mock-only" role="note" data-testid="mock-banner">Hosted, simulated: sample data only, nothing leaves this server</div>}
 
         <PrivilegeCheck />
         <Page present={present} theme={theme} source={info?.source === "real" ? "real" : "mock"} />
         {notice && <p className="muted small" role="status" data-testid="notice">{notice}</p>}
         <p className="muted small" data-admin-only>The server serves payloads and never scores or blocks. Pinning notices change; it does not judge content.</p>
       </main>
+      <ModeModal mode={info?.source === "real" ? "real" : "mock"} lines={{ ...MODE_LINES, mock: mockOnly ? MODE_LINES.hosted : MODE_LINES.mock }} storageKey="hm-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/hostile-mcp-LAB#readme" />
     </>
   );

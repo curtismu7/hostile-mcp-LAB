@@ -96,7 +96,7 @@ The env switch is `MOCK_ONLY` (the family convention); it is the same thing the 
 A hosted copy needs these settings, all explicit. The defaults stay loopback-only and none of this switches on by itself.
 
 ```bash
-MOCK_ONLY=1                              # refuse URL/credential carriers; per-visitor rug-pull state; mock banner
+MOCK_ONLY=1                              # refuse URL/credential carriers; per-visitor rug-pull state; the Mock modal says "Hosted, simulated"
 HOSTILE_BIND=0.0.0.0                     # the opt-in to listen off loopback (the Docker image already sets it)
 HOSTILE_ALLOWED_HOSTS=mock.hostile.example   # comma list of Host names (no ports); any other Host gets 421
 HOSTILE_TRUST_PROXY=1                    # optional: number of trusted proxy hops in front (default 0 = off), see below
