@@ -5,11 +5,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App, { PAGES } from "./App.jsx";
 import { catalog, mockFetch } from "./test/fixtures.js";
 
-beforeEach(() => { window.location.hash = ""; localStorage.clear(); vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog }))); });
+beforeEach(() => { window.location.hash = ""; localStorage.clear(); sessionStorage.clear(); vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/info": { source: "mock", realAvailable: false } }))); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 test("the mode modal carries the hostile-on-purpose line over every page, and the old hostile-server banner is gone", async () => {
   render(<App />);
+  await screen.findByTestId("mode-modal"); // it waits for /api/info: nothing shows while the mode is unknown
   for (const [id, label] of PAGES) {
     await userEvent.click(screen.getByRole("link", { name: label }));
     expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
@@ -25,6 +26,7 @@ test("the mode modal carries the hostile-on-purpose line over every page, and th
 
 test("page order: the shell bar first, then main with the release-claim banner as its first child (the mode modal sits beside main)", async () => {
   render(<App />);
+  await screen.findByTestId("mode-modal");
   const bar = document.querySelector("header.shell-bar");
   const main = document.querySelector("main#main");
   expect(bar).not.toBeNull();
@@ -53,7 +55,7 @@ test("the release-claim banner is on every page, and stays in presenter mode", a
 
 test("a skip link is the first tab stop, then the nav in order, then the toolbar; activating it focuses the main region", async () => {
   render(<App />);
-  fireEvent.click(screen.getByTestId("mode-modal-ok")); // the Mock modal takes focus when it opens; the page's own tab order is what this test is about
+  fireEvent.click(await screen.findByTestId("mode-modal-ok")); // the Mock modal takes focus when it opens; the page's own tab order is what this test is about
   const user = userEvent.setup();
   const order = [];
   for (let i = 0; i < 10; i++) { await user.tab(); order.push(document.activeElement.textContent); }
@@ -76,13 +78,13 @@ test("the presenter toggle and the theme button set their flags on the document"
 });
 
 test("the hosted build says Hosted, simulated in the Mock modal; the local build does not; no mock-banner element remains", async () => {
-  vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/health": { mode: "mock-only" } })));
+  vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/health": { mode: "mock-only" }, "GET /api/info": { source: "mock", realAvailable: false } })));
   render(<App />);
   await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent("Hosted, simulated: sample data only, nothing leaves this server"));
   expect(screen.getByTestId("mode-modal")).toHaveTextContent(/deliberately hostile/);
   expect(screen.queryByTestId("mock-banner")).toBeNull();
   cleanup();
-  vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/health": { state: "ready" } })));
+  vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog, "GET /api/health": { state: "ready" }, "GET /api/info": { source: "mock", realAvailable: false } })));
   render(<App />);
   await screen.findByTestId("mode-modal");
   expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/Hosted, simulated/);
@@ -112,5 +114,13 @@ test("a server that says Real shows REAL (held /api/info: MOCK first), even afte
   expect(screen.queryByTestId("mode-modal")).toBeNull(); // MOCK was dismissed
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/no live version/);
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/still simulated/);
+});
+
+test("no modal while the mode is unknown: a failed /api/info shows none", async () => {
+  vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog })));
+  render(<App />);
+  await screen.findByTestId("claim-banner");
+  await new Promise((r) => setTimeout(r, 50));
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
 });

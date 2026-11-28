@@ -15,11 +15,12 @@ import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
 
 // The Real-or-mock modal's lines (shared mode-modal). The old banners also said, on every page, that this server is hostile on purpose, and (hosted build) that it is
-// simulated with sample data: both facts live here now. This app has no live version, so REAL is never reached; its line stays honest if it ever were.
+// simulated with sample data: both facts live here now. REAL is reachable only on a local run with a Privilege gateway configured (HMG_GW_*), and the only live
+// call is the Privilege gateway card (POST /api/gateway-check): every other part of the web app stays simulated in Real too.
 export const MODE_LINES = {
   mock: "This MCP server is deliberately hostile. Every payload is shown as inert text, the action tools are stubs, and nothing is sent anywhere.",
   hosted: "Hosted, simulated: sample data only, nothing leaves this server. This MCP server is deliberately hostile and every payload is shown as inert text.",
-  real: "This MCP server is still deliberately hostile and every payload stays inert text; this app has no live version.",
+  real: "Real is the Privilege gateway card: one live tools/list and one refused probe call through your PingOne Privilege gateway. The victim runs, rug-pull and Gateway tab are still simulated, and every payload stays inert text.",
 };
 
 // Hash-routed pages (no router dependency).
@@ -103,7 +104,7 @@ export default function App() {
         {notice && <p className="muted small" role="status" data-testid="notice">{notice}</p>}
         <p className="muted small" data-admin-only>The server serves payloads and never scores or blocks. Pinning notices change; it does not judge content.</p>
       </main>
-      <ModeModal mode={info?.source === "real" ? "real" : "mock"} lines={{ ...MODE_LINES, mock: mockOnly ? MODE_LINES.hosted : MODE_LINES.mock }} storageKey="hm-mode" />
+      <ModeModal mode={info ? (info.source === "real" ? "real" : "mock") : null} lines={{ ...MODE_LINES, mock: mockOnly || info?.hosted === true ? MODE_LINES.hosted : MODE_LINES.mock }} storageKey="hm-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/hostile-mcp-LAB#readme" />
     </>
   );
