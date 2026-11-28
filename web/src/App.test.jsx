@@ -53,6 +53,7 @@ test("the release-claim banner is on every page, and stays in presenter mode", a
 
 test("a skip link is the first tab stop, then the nav in order, then the toolbar; activating it focuses the main region", async () => {
   render(<App />);
+  fireEvent.click(screen.getByTestId("mode-modal-ok")); // the Mock modal takes focus when it opens; the page's own tab order is what this test is about
   const user = userEvent.setup();
   const order = [];
   for (let i = 0; i < 10; i++) { await user.tab(); order.push(document.activeElement.textContent); }
