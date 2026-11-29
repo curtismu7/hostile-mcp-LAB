@@ -16,11 +16,11 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 
 // The Real-or-mock modal's lines (shared mode-modal). The old banners also said, on every page, that this server is hostile on purpose, and (hosted build) that it is
 // simulated with sample data: both facts live here now. REAL is reachable only on a local run with a Privilege gateway configured (HMG_GW_*), and the only live
-// call is the Privilege gateway card (POST /api/gateway-check): every other part of the web app stays simulated in Real too.
+// call is the Privilege gateway card (POST /api/gateway-check), shown and answered in Real only (the server gates the route by mode): every other part of the web app stays simulated in Real too.
 export const MODE_LINES = {
-  mock: "This MCP server is deliberately hostile: every payload is shown as inert text and the action tools are stubs. The one call out is the gateway card, which runs on every page load, even in Mock, when a Privilege gateway is configured.",
+  mock: "This MCP server is deliberately hostile: every payload is shown as inert text and the action tools are stubs. Nothing leaves this machine from the page.",
   hosted: "Hosted, simulated: sample data only, nothing leaves this server. This MCP server is deliberately hostile and every payload is shown as inert text.",
-  real: "Real means a Privilege gateway is configured: the gateway card makes one live tools/list and one probe call through it (in Mock too). The victim runs, rug-pull and Gateway tab stay simulated, and every payload is shown as inert text.",
+  real: "Real means a Privilege gateway is configured: the gateway card makes one live tools/list and one probe call through it. The victim runs, rug-pull and Gateway tab stay simulated, and every payload is shown as inert text.",
 };
 
 // Hash-routed pages (no router dependency).
@@ -99,7 +99,7 @@ export default function App() {
           <strong>Ping release claim (2026-11-02), UNVERIFIED on our tenant.</strong> Entitlement-aware discovery and the aggregate policy cap are simulated in this process. This app runs offline only: there is no live mode, and no live path until the release is on our tenant.
         </div>
 
-        <PrivilegeCheck />
+        {info?.source === "real" && <PrivilegeCheck />}
         <Page present={present} theme={theme} source={info?.source === "real" ? "real" : "mock"} />
         {notice && <p className="muted small" role="status" data-testid="notice">{notice}</p>}
         <p className="muted small" data-admin-only>The server serves payloads and never scores or blocks. Pinning notices change; it does not judge content.</p>

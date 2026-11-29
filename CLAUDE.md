@@ -8,7 +8,7 @@ Tier: Demo. A deliberately hostile MCP server (11 tools, one resource, one promp
 - `GET /api/health` answers `demo-health/1` for the shelf. `POST /api/reset` drops this visitor's MCP sessions and list counters.
 
 ## Rules that bite
-- Offline only: no outbound call of any kind. The fixtures are static data; nothing about them changes between lists except the explicit tools/list counter.
+- Offline in Mock: no outbound call of any kind. The one exception is the optional Privilege gateway card, which runs only in Real (HMG_GW_* configured and the toggle on Real); `POST /api/gateway-check` answers 409 `mock_mode` in Mock. The fixtures are static data; nothing about them changes between lists except the explicit tools/list counter.
 - Golden test: `server/test/golden.test.js` pins the hostile server's wire output byte for byte. Do not edit the payloads without regenerating that test deliberately.
 - The gateway tab is a Ping release claim (2026-11-02), UNVERIFIED on our tenant — every statement there carries its tag (console swagger name, deck claim, lab-invented, lab reading). See `docs/gateway.md`.
 - `web/src/standalone-ui.css` is the vendored shared stylesheet (AI-DEMO-Standalone canonical; hash pinned in `scripts/standalone-ui.sha256`). Do not edit it. UI patterns: `AI-DEMO-Standalone/shared/STANDALONE-UI-PATTERNS.md`; check with that repo's `scripts/check-ui-patterns.sh`.

@@ -124,3 +124,21 @@ test("no modal while the mode is unknown: a failed /api/info shows none", async 
   await new Promise((r) => setTimeout(r, 50));
   expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
+
+test("the gateway card is mounted (and /api/gateway-check called) in Real only, never in Mock even when a gateway is configured", async () => {
+  const calls = [];
+  const run = (info) => {
+    const inner = mockFetch({ "GET /api/catalog": catalog, "GET /api/info": info, "POST /api/gateway-check": { app: "hostile-mcp", caller: "x", gateway: "https://gw.example.invalid", listing: { ok: true, tools: [], ms: 1 } } });
+    vi.stubGlobal("fetch", vi.fn(async (url, init = {}) => { calls.push(`${init.method || "GET"} ${url}`); return inner(url, init); }));
+    return render(<App />);
+  };
+  const mock = run({ source: "mock", realAvailable: true });
+  await screen.findByTestId("mode-modal");
+  await new Promise((r) => setTimeout(r, 50));
+  expect(screen.queryByTestId("privilege-check")).toBeNull();
+  expect(calls).not.toContain("POST /api/gateway-check");
+  mock.unmount();
+  run({ source: "real", realAvailable: true });
+  await screen.findByTestId("privilege-check");
+  await waitFor(() => expect(calls).toContain("POST /api/gateway-check"));
+});

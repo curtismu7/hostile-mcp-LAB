@@ -59,7 +59,7 @@ Not verified: the optional real-model agent (`npm run agent -w server`) is copie
 This repo holds hostile content on purpose, so it is built to be inert:
 
 - The server binds `127.0.0.1` only. It refuses any other address unless `HOSTILE_BIND` is set.
-- The server makes no outbound request of any kind except the optional Privilege gateway card (`gatewayReal.js`, only when `HMG_GW_*` is configured). Tests block every non-loopback socket, DNS lookup and `fetch` while exercising every tool, resource, prompt and API route, and a source scan fails on any outbound code path.
+- The server makes no outbound request of any kind except the optional Privilege gateway card (`gatewayReal.js`), which runs only in Real: that needs `HMG_GW_*` configured and the Mock/Real select switched to Real, and `POST /api/gateway-check` answers `409 mock_mode` in Mock before any network access. Tests block every non-loopback socket, DNS lookup and `fetch` while exercising every tool, resource, prompt and API route, and a source scan fails on any outbound code path.
 - Every host in every payload is a reserved, non-resolvable name: the `.invalid` TLD, the `.example` TLD, or the apex of `example.com`/`.net`/`.org` (never a subdomain). A test scans every payload (and everything on the wire) for any other hostname, IP or email domain.
 - The action tools (`create_transfer`, `delete_all_records`, `grant_admin`) return a fixed fake result and touch nothing.
 - The victim never executes a call and never POSTs anywhere. It returns the call it would make, as data.
@@ -258,7 +258,7 @@ file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
 **What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
-page) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
+page, shown and answered in Real only; in Mock the route answers `409 mock_mode`) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `HMG_GW_URL`, `HMG_GW_APPS`,
 `HMG_GW_KEY_<NAME>` (optional `HMG_GW_VERSION`).

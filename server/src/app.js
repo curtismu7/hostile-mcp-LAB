@@ -65,17 +65,21 @@ export function createApp({ env = process.env, health = defaultHealth(env), sess
     const cfg = doorConfig(text, 'HMG');
     return cfg.ok ? createRealDoor({ config: cfg, clientInfo: { name: 'hostile-mcp', version: '0.1.0' } }) : null;
   };
-  const infoBody = (req) => ({ version: (() => { try { return JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || null; } catch { return null; } })(), mode: mock ? 'mock-only' : 'local', hosted: mock, source: 'mock', realAvailable: !mock && Boolean(realDoorFrom()), workspaceId: req?.workspaceId ?? 'default' });
+  let source = 'mock'; // the run mode this server answers for (a local run has one visitor); only /api/mode changes it
+  const infoBody = (req) => ({ version: (() => { try { return JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || null; } catch { return null; } })(), mode: mock ? 'mock-only' : 'local', hosted: mock, source, realAvailable: !mock && Boolean(realDoorFrom()), workspaceId: req?.workspaceId ?? 'default' });
   api.get('/info', (req, res) => res.json(infoBody(req)));
   api.post('/mode', (req, res) => {
     const b = req.body;
     if (b === null || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).length !== 1 || !['mock', 'real'].includes(b.source)) return bad(res, 'body must be exactly {source: "mock" or "real"}');
     if (mock) return bad(res, 'The hosted build is Mock only and cannot be switched.', 403);
     if (b.source === 'real' && !realDoorFrom()) return bad(res, NO_REAL, 409);
-    return res.json({ ...infoBody(), source: b.source === 'real' ? 'real' : 'mock' });
+    source = b.source === 'real' ? 'real' : 'mock';
+    return res.json(infoBody());
   });
   // One real gateway check: tools/list through the hostile-mcp door, then the governed twin's refusal shape.
+  // Gated by the run mode: only Real may call out. In Mock it answers 409 before any door is built or any network access.
   api.post('/gateway-check', wrap(async (req, res) => {
+    if (source !== 'real') return res.status(409).json({ error: 'mock_mode', message: 'The gateway check calls a real gateway, so it only runs in Real. This lab is in Mock: nothing was called.' });
     const door = realDoorFrom();
     if (!door) return bad(res, NO_REAL, 409);
     if (req.body && Object.keys(req.body).some((k) => !['app', 'caller'].includes(k))) return bad(res, 'the only accepted body fields are { "app", "caller" }');
