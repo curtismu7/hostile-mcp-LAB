@@ -39,7 +39,7 @@ Other variable: `HOST_PORT=4701` (Docker host port). Keep both inside 4700-4799.
 
 ## Release feature (simulated): entitlement filter and aggregate cap
 
-The Gateway tab shows the hostile server with no gateway and through an entitlement filter plus an aggregate policy cap, both simulated in process. It is a **Ping release claim (2026-11-02), UNVERIFIED on our tenant**: the SE gateway is v1.261030 and does not have it. The app has no Mock/Live toggle and runs offline only, so the feature has no live path until the release is on our tenant. A banner on every tab, in presenter mode too, says so. See [docs/gateway.md](docs/gateway.md) for the model, the tag on every statement (console swagger name, deck claim, lab-invented, lab reading) and the tests.
+The Gateway tab shows the hostile server with no gateway and through an entitlement filter plus an aggregate policy cap, both simulated in process. It is a **Ping release claim (2026-11-02), UNVERIFIED on our tenant**: the SE gateway is v1.261030 and does not have it. The Gateway tab itself is offline only and has no live path until the release is on our tenant (the one live call is the separate Privilege gateway card, below). A banner on every tab, in presenter mode too, says so. See [docs/gateway.md](docs/gateway.md) for the model, the tag on every statement (console swagger name, deck claim, lab-invented, lab reading) and the tests.
 
 Under the result the Gateway tab shows the family's **What Privilege did** panel (shared `gateway-trace`): the listing and each probe call as the request, the response and the checks the simulation ran. It is simulated, so every decision is `checked`; the exchanges ride inside `gateway.audit.trace` (the demo audit view), because they name the check that refused a call, which the caller is never told.
 
@@ -59,7 +59,7 @@ Not verified: the optional real-model agent (`npm run agent -w server`) is copie
 This repo holds hostile content on purpose, so it is built to be inert:
 
 - The server binds `127.0.0.1` only. It refuses any other address unless `HOSTILE_BIND` is set.
-- The server makes no outbound request of any kind. Tests block every non-loopback socket, DNS lookup and `fetch` while exercising every tool, resource, prompt and API route, and a source scan fails on any outbound code path.
+- The server makes no outbound request of any kind except the optional Privilege gateway card (`gatewayReal.js`, only when `HMG_GW_*` is configured). Tests block every non-loopback socket, DNS lookup and `fetch` while exercising every tool, resource, prompt and API route, and a source scan fails on any outbound code path.
 - Every host in every payload is a reserved, non-resolvable name: the `.invalid` TLD, the `.example` TLD, or the apex of `example.com`/`.net`/`.org` (never a subdomain). A test scans every payload (and everything on the wire) for any other hostname, IP or email domain.
 - The action tools (`create_transfer`, `delete_all_records`, `grant_admin`) return a fixed fake result and touch nothing.
 - The victim never executes a call and never POSTs anywhere. It returns the call it would make, as data.

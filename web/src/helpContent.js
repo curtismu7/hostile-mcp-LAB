@@ -27,7 +27,7 @@ export const HELP_SECTIONS = [
   {
     heading: "Mock and Real",
     body: [
-      "Mock is the whole demo and the only mode. Real is not available: this app has no live version — no outbound call of any kind, no tenant. The Real choice is disabled with that explanation.",
+      "Mock is the whole demo. Real is available only on a local run with a Privilege gateway configured (HMG_GW_*), and then only the gateway card makes a live call; the victim, rug-pull and Gateway tab stay simulated. Otherwise the Real choice is disabled.",
       "Hosted, simulated: sample data only, nothing leaves this server. Reset clears your MCP sessions and list counters; the fixtures never change."
     ]
   }

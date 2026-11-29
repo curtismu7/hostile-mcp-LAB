@@ -114,7 +114,7 @@ test("a server that says Real shows REAL (held /api/info: MOCK first), even afte
   expect(screen.queryByTestId("mode-modal")).toBeNull(); // MOCK was dismissed
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/still simulated/);
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/stay simulated/);
 });
 
 test("no modal while the mode is unknown: a failed /api/info shows none", async () => {

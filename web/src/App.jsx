@@ -18,9 +18,9 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 // simulated with sample data: both facts live here now. REAL is reachable only on a local run with a Privilege gateway configured (HMG_GW_*), and the only live
 // call is the Privilege gateway card (POST /api/gateway-check): every other part of the web app stays simulated in Real too.
 export const MODE_LINES = {
-  mock: "This MCP server is deliberately hostile. Every payload is shown as inert text, the action tools are stubs, and nothing is sent anywhere.",
+  mock: "This MCP server is deliberately hostile: every payload is shown as inert text and the action tools are stubs. The one call out is the gateway card, which runs on every page load, even in Mock, when a Privilege gateway is configured.",
   hosted: "Hosted, simulated: sample data only, nothing leaves this server. This MCP server is deliberately hostile and every payload is shown as inert text.",
-  real: "Real is the Privilege gateway card: one live tools/list and one refused probe call through your PingOne Privilege gateway. The victim runs, rug-pull and Gateway tab are still simulated, and every payload stays inert text.",
+  real: "Real means a Privilege gateway is configured: the gateway card makes one live tools/list and one probe call through it (in Mock too). The victim runs, rug-pull and Gateway tab stay simulated, and every payload is shown as inert text.",
 };
 
 // Hash-routed pages (no router dependency).
