@@ -128,7 +128,7 @@ export function createApp({ env = process.env, health = defaultHealth(env), sess
   });
   api.post('/mcp-session/:id/list', withSession(async (session, _req, res) => {
     const list = await session.list();
-    const approved = session.pinned.pins().some((p) => p.origin !== 'mcp://bank-demo.invalid');
+    const approved = session.pinned.pins().some((p) => p.origin !== 'mcp://airguard-demo.invalid');
     // Revealed descriptions, so an invisible character in the plain description view shows as a [U+XXXX] chip.
     const descriptionsRevealed = Object.fromEntries(list.tools.map((t) => [t.name, reveal(t.description ?? '')]));
     res.json({ listNumber: list.listNumber, tools: list.tools, descriptionsRevealed, check: approved ? session.check() : null });

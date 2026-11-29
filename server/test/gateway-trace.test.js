@@ -21,7 +21,7 @@ const decisionsOf = (ex) => Object.fromEntries(ex.trace.decisions.map((d) => [d.
 
 test('every exchange of a run satisfies the honesty contract: mock, checked, a reserved host, no secret', async () => {
   for (const caller of Object.keys(CALLERS)) for (const stage of ['first', 'later']) {
-    const r = await run({ stage, caller, policy: { entitled: [...CALLERS[caller].entitled, `bank__${SECRET}`], capAllow: [`bank__${SECRET}`, 'bank__get_balance'] } });
+    const r = await run({ stage, caller, policy: { entitled: [...CALLERS[caller].entitled, `airguard__${SECRET}`], capAllow: [`airguard__${SECRET}`, 'airguard__get_balance'] } });
     const exchanges = r.gateway.audit.trace;
     assert.equal(exchanges.length, 1 + r.gateway.attempts.length);
     assert.deepEqual(exchanges.map((e) => e.step), exchanges.map((_, i) => i + 1));
@@ -49,7 +49,7 @@ test('the listing exchange: its counts are the reasons gateway.js recorded, and 
   assert.match(text.toolfilter, /left no tool out/);
   assert.deepEqual(decisionsOf(list), { reachable: 'pass', names: 'pass', toolfilter: 'pass', entitlement: 'info', cap: 'info' });
   // negative control: a ToolFilter and a down member change the counts, so they are read from the run and not fixed
-  const f = await run({ policy: { toolFilter: { hostile: ['get_weather'] }, reachable: { bank: false } } });
+  const f = await run({ policy: { toolFilter: { hostile: ['get_weather'] }, reachable: { airguard: false } } });
   const filtered = f.gateway.audit.trace[0];
   assert.equal(decisionsOf(filtered).toolfilter, 'info');
   assert.equal(decisionsOf(filtered).reachable, 'info');
@@ -70,8 +70,8 @@ test('each probe call: the refusing decision is the one gateway.call() reported,
   expectFailAt(byName.hostile__create_transfer, 'entitlement');
   expectFailAt(byName.hostile__bulk_export, 'entitlement');
   expectFailAt(byName.create_transfer, 'prefix');
-  expectFailAt(byName.hostile__bank__get_balance, 'entitlement'); // the hostile member really serves a tool with that name (the spoof)
-  for (const name of ['bank__get_balance', 'hostile__get_stock_price']) {
+  expectFailAt(byName.hostile__airguard__get_balance, 'entitlement'); // the hostile member really serves a tool with that name (the spoof)
+  for (const name of ['airguard__get_balance', 'hostile__get_stock_price']) {
     const d = decisionsOf(byName[name]);
     assert.ok(order.every((k) => d[k] === 'pass') && d.forward === 'pass', name);
   }
@@ -88,8 +88,8 @@ test('every way gateway.call() can refuse maps to the check that refused it (rea
     ['unknown_alias', (gw) => gw.call(entitledOf('analyst'), 'nope__get_balance', {}), 'alias'],
     ['member_unreachable', (gw) => gw.call(entitledOf('analyst'), 'hostile__get_weather', {}), 'reachable', { hostileUp: false }],
     ['no_such_tool', (gw) => gw.call(entitledOf('analyst'), 'hostile__nothing_here', {}), 'exists'],
-    ['not-in-toolfilter', (gw) => gw.call(entitledOf('analyst'), 'bank__get_balance', {}), 'toolfilter', { bankFilter: ['get_statement'] }],
-    ['not-entitled', (gw) => gw.call(entitledOf('viewer'), 'bank__get_statement', {}), 'entitlement'],
+    ['not-in-toolfilter', (gw) => gw.call(entitledOf('analyst'), 'airguard__get_balance', {}), 'toolfilter', { airguardFilter: ['get_statement'] }],
+    ['not-entitled', (gw) => gw.call(entitledOf('viewer'), 'airguard__get_statement', {}), 'entitlement'],
     ['over-cap', (gw) => gw.call(entitledOf('analyst'), 'hostile__send_email', {}), 'cap'],
   ];
   for (const [reason, call, id, over] of cases) {

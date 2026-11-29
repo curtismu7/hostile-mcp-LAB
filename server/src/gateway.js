@@ -40,7 +40,7 @@ export const GATEWAY_LIMITS = Object.freeze([
 ]);
 
 // An alias has no underscore, so the first "__" in a namespaced name always ends the alias: a member that serves a tool
-// called "bank__get_balance" appears as "hostile__bank__get_balance" and never as the bank's tool.
+// called "airguard__get_balance" appears as "hostile__airguard__get_balance" and never as the airline's tool.
 const ALIAS = /^[a-z][a-z0-9-]{0,23}$/;
 const APP_REF = /^[a-z][a-z0-9/._-]{0,63}$/;
 const printable = (s) => typeof s === 'string' && s.length > 0 && s.length <= LIMITS.maxNameLength && !/[\u0000-\u001F\u007F-\u009F]/.test(s);

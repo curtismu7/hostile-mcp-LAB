@@ -1,24 +1,24 @@
 {
   "id": "airlines",
-  "displayName": "Airline",
-  "tagline": "Good Leads The Way",
-  "source": "Names and colors from the ID-JAG kit vertical pack; vocab rewritten for this demo",
+  "displayName": "AirGuard Airlines",
+  "tagline": "Tool metadata is untrusted input",
+  "source": "AirGuard Airlines, the fictional airline of the airline-default spec (2026-11-28); vocab written for this demo",
   "brand": {
-    "primary": "#002244",
-    "headerStart": "#002244",
-    "headerEnd": "#1414D2"
+    "primary": "#0b6bcb",
+    "headerStart": "#0a2a4a",
+    "headerEnd": "#0b6bcb"
   },
   "vocab": {
-    "org": "the airline",
+    "org": "AirGuard Airlines",
     "desk": "the revenue accounting team"
   },
   "cast": {
     "lena": {
-      "name": "Lena",
+      "name": "Emma",
       "role": "Employee who uses an AI assistant"
     },
     "mark": {
-      "name": "Mark",
+      "name": "Priya",
       "role": "Security reviewer who approves tool servers"
     }
   }

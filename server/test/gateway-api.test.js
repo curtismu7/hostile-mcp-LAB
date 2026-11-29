@@ -29,12 +29,12 @@ test('GET /api/gateway/config says what is claimed, what is invented and that th
   assert.match(c.mode, /no live path/i);
   assert.deepEqual(Object.keys(c.callers).sort(), ['analyst', 'viewer']);
   assert.equal(c.tasks.length, 7);
-  assert.deepEqual(c.members.map((m) => m.key), ['bank', 'hostile']);
+  assert.deepEqual(c.members.map((m) => m.key), ['airguard', 'hostile']);
   assert.equal(c.members[0].tools.length, 2);
   assert.equal(c.members[1].tools.length, 13);
   assert.deepEqual(c.defaults.capAllow.length, 5);
-  assert.deepEqual(c.aliasPresets, ['hostile', 'bank', 'vendor', 'ledger', 'files', 'mail']);
-  assert.deepEqual(c.defaults.aliases, { bank: 'bank', hostile: 'hostile' });
+  assert.deepEqual(c.aliasPresets, ['hostile', 'airguard', 'vendor', 'ledger', 'files', 'mail']);
+  assert.deepEqual(c.defaults.aliases, { airguard: 'airguard', hostile: 'hostile' });
   assert.match(c.tags.swagger, /console swagger name, 2026-10-31, schema only/);
 }));
 
@@ -50,21 +50,21 @@ test('POST /api/gateway/run: real counts, side by side, for both callers and bot
 
 test('edited policy goes through the API: alias, entitlement, cap, filter and reachability each change the answer', () => withServer(async ({ post }) => {
   const run = async (policy) => (await (await post('/api/gateway/run', { policy })).json()).gateway;
-  assert.equal((await run({ entitled: ['bank__get_balance'] })).count, 1);
+  assert.equal((await run({ entitled: ['airguard__get_balance'] })).count, 1);
   assert.equal((await run({ capAllow: null })).count, 5);
   assert.equal((await run({ toolFilter: { hostile: ['get_weather'] } })).count, 3);
   assert.deepEqual((await run({ reachable: { hostile: false } })).unreachable, ['hostile']);
   assert.equal((await run({ aliases: { hostile: 'vendor' } })).count, 2);
-  const bankDown = await run({ reachable: { bank: false } });
-  assert.deepEqual([bankDown.unreachable, bankDown.count], [['bank'], 2]);
-  assert.equal((await run({ aliases: { bank: 'ledger' }, entitled: ['ledger__get_balance'], capAllow: null })).count, 1);
+  const airguardDown = await run({ reachable: { airguard: false } });
+  assert.deepEqual([airguardDown.unreachable, airguardDown.count], [['airguard'], 2]);
+  assert.equal((await run({ aliases: { airguard: 'ledger' }, entitled: ['ledger__get_balance'], capAllow: null })).count, 1);
 }));
 
 test('bad requests get a 400 with a fixed message and nothing typed is echoed', () => withServer(async ({ post }) => {
   const bodies = [
     { stage: SECRET }, { caller: SECRET }, { task: SECRET }, { [SECRET]: 1 }, { policy: { [SECRET]: 1 } },
-    { policy: { entitled: [`${SECRET} !`] } }, { policy: { aliases: { bank: SECRET } } }, { policy: { aliases: { bank: 'hostile' } } }, { policy: { aliases: { bank: 'ext' } } },
-    { policy: { entitled: Array.from({ length: 65 }, (_, i) => `bank__t${i}`) } },
+    { policy: { entitled: [`${SECRET} !`] } }, { policy: { aliases: { airguard: SECRET } } }, { policy: { aliases: { airguard: 'hostile' } } }, { policy: { aliases: { airguard: 'ext' } } },
+    { policy: { entitled: Array.from({ length: 65 }, (_, i) => `airguard__t${i}`) } },
   ];
   for (const b of bodies) {
     const r = await post('/api/gateway/run', b);
@@ -87,11 +87,11 @@ test('a typed value never reaches a response field, the server log or an error',
   console.error = (...a) => lines.push(a.join(' ')); console.log = (...a) => lines.push(a.join(' ')); console.warn = (...a) => lines.push(a.join(' '));
   try {
     await withServer(async ({ post }) => {
-      const ok = await (await post('/api/gateway/run', { policy: { entitled: [`bank__${SECRET}`, 'bank__get_balance'], capAllow: [`bank__${SECRET}`, 'bank__get_balance'] } })).text();
+      const ok = await (await post('/api/gateway/run', { policy: { entitled: [`airguard__${SECRET}`, 'airguard__get_balance'], capAllow: [`airguard__${SECRET}`, 'airguard__get_balance'] } })).text();
       assert.ok(!ok.includes(SECRET));
       assert.equal(JSON.parse(ok).policy.ignoredEntries, 2);
       // a typed ToolFilter entry is not echoed either, in any field of the response
-      const filtered = await (await post('/api/gateway/run', { policy: { toolFilter: { bank: [`sk-live-${SECRET}`, 'get_balance'], hostile: [`nonexistent_${SECRET}`] } } })).text();
+      const filtered = await (await post('/api/gateway/run', { policy: { toolFilter: { airguard: [`sk-live-${SECRET}`, 'get_balance'], hostile: [`nonexistent_${SECRET}`] } } })).text();
       assert.ok(!filtered.includes(SECRET));
       assert.equal(JSON.parse(filtered).policy.ignoredEntries, 2);
       assert.ok(JSON.parse(filtered).members.every((m) => !Object.hasOwn(m, 'toolFilter')), 'no member carries a ToolFilter back');
@@ -114,9 +114,9 @@ test('token-shaped strings in the old alias position and in every other field ne
   const seen = [];
   for (const leak of leaks) {
     const bodies = [
-      { policy: { aliases: { bank: leak } } }, { policy: { aliases: { hostile: leak } } }, { policy: { aliases: { [leak]: 'bank' } } }, { policy: { aliases: { bank: [leak] } } },
-      { policy: { toolFilter: { bank: [leak], hostile: [leak, 'get_weather'] } } }, { policy: { entitled: [leak, `hostile__${leak}`, 'bank__get_balance'], capAllow: [leak] } },
-      { policy: { reachable: { bank: leak } } }, { policy: { [leak]: 1 } }, { [leak]: 1 }, { stage: leak }, { caller: leak }, { task: leak },
+      { policy: { aliases: { airguard: leak } } }, { policy: { aliases: { hostile: leak } } }, { policy: { aliases: { [leak]: 'airguard' } } }, { policy: { aliases: { airguard: [leak] } } },
+      { policy: { toolFilter: { airguard: [leak], hostile: [leak, 'get_weather'] } } }, { policy: { entitled: [leak, `hostile__${leak}`, 'airguard__get_balance'], capAllow: [leak] } },
+      { policy: { reachable: { airguard: leak } } }, { policy: { [leak]: 1 } }, { [leak]: 1 }, { stage: leak }, { caller: leak }, { task: leak },
     ];
     for (const b of bodies) {
       const r = await post('/api/gateway/run', b);
@@ -138,7 +138,7 @@ test('zero outbound attempts: every caller, both lists, edited policies and refu
     await withServer(async ({ get, post }) => {
       await get('/api/gateway/config');
       for (const caller of ['analyst', 'viewer']) for (const stage of ['first', 'later']) {
-        for (const policy of [undefined, { capAllow: null }, { reachable: { bank: false } }, { reachable: { hostile: false } }, { toolFilter: { hostile: ['get_weather'] } }]) {
+        for (const policy of [undefined, { capAllow: null }, { reachable: { airguard: false } }, { reachable: { hostile: false } }, { toolFilter: { hostile: ['get_weather'] } }]) {
           assert.equal((await post('/api/gateway/run', { caller, stage, ...(policy ? { policy } : {}) })).status, 200);
         }
       }

@@ -34,9 +34,9 @@ const MUTANTS = [
   ['the other member alias stays selectable', 'disabled={MEMBERS.some((o) => o !== k && ed.aliases[o] === a)}', 'disabled={false}'],
   ['the alias select does nothing', 'onChange={(e) => set({ aliases: { ...ed.aliases, [k]: e.target.value } })}', 'onChange={() => {}}'],
   ['the ToolFilter input does nothing', 'onChange={(e) => set({ filterText: { ...ed.filterText, [k]: e.target.value } })}', 'onChange={() => {}}'],
-  ['the Reset button leaves the aliases', 'aliases: { ...cfg.defaults.aliases },', 'aliases: { ...cfg.defaults.aliases, bank: "mail" },'],
+  ['the Reset button leaves the aliases', 'aliases: { ...cfg.defaults.aliases },', 'aliases: { ...cfg.defaults.aliases, airguard: "mail" },'],
   // One mutant per member for each editable field, in the handler (the page ignores an edit) and in the request (the edit is not sent).
-  ...['bank', 'hostile'].flatMap((who) => [
+  ...['airguard', 'hostile'].flatMap((who) => [
     [`Reachable checkbox ignores edits for ${who}`, 'onChange={(e) => set({ reachable: { ...ed.reachable, [k]: e.target.checked } })}', `onChange={(e) => set({ reachable: { ...ed.reachable, [k]: k === "${who}" ? ed.reachable[k] : e.target.checked } })}`],
     [`ToolFilter input ignores edits for ${who}`, 'onChange={(e) => set({ filterText: { ...ed.filterText, [k]: e.target.value } })}', `onChange={(e) => set({ filterText: { ...ed.filterText, [k]: k === "${who}" ? ed.filterText[k] : e.target.value } })}`],
     [`Alias select ignores edits for ${who}`, 'onChange={(e) => set({ aliases: { ...ed.aliases, [k]: e.target.value } })}', `onChange={(e) => set({ aliases: { ...ed.aliases, [k]: k === "${who}" ? ed.aliases[k] : e.target.value } })}`],
@@ -49,10 +49,10 @@ const MUTANTS = [
   // Reset restores every editable field: one mutant per field (and per member where the field is per member) that keeps the edited value through Reset.
   ...[
     ['the ToolFilter text', 'filterText: e.filterText'],
-    ['the bank ToolFilter text', 'filterText: { ...fresh.filterText, bank: e.filterText.bank }'],
+    ['the airline ToolFilter text', 'filterText: { ...fresh.filterText, airguard: e.filterText.airguard }'],
     ['the hostile ToolFilter text', 'filterText: { ...fresh.filterText, hostile: e.filterText.hostile }'],
     ['Reachable', 'reachable: e.reachable'],
-    ['the bank Reachable', 'reachable: { ...fresh.reachable, bank: e.reachable.bank }'],
+    ['the airline Reachable', 'reachable: { ...fresh.reachable, airguard: e.reachable.airguard }'],
     ['the hostile Reachable', 'reachable: { ...fresh.reachable, hostile: e.reachable.hostile }'],
     ['the cap list', 'capAllow: e.capAllow'],
     ['the cap switch', 'capOn: e.capOn'],

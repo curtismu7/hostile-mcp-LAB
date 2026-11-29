@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { VERTICALS, storyForMode, verticalById } from "./stories.js";
+import { DEFAULT_VERTICAL, VERTICALS, storyForMode, verticalById } from "./stories.js";
 import { fillAll } from "./fill.js";
 import { TermsNote } from "../components/Terms.jsx";
 
@@ -12,7 +12,7 @@ const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage
 
 export default function StoryPanel({ mode, present = false }) {
   const raw = storyForMode(mode);
-  const [verticalId, setVerticalId] = useState(() => read(KEYS.vertical, "generic"));
+  const [verticalId, setVerticalId] = useState(() => read(KEYS.vertical, DEFAULT_VERTICAL));
   const [path, setPath] = useState(() => (read(KEYS.path, "happy") === "blocked" ? "blocked" : "happy"));
   const [open, setOpen] = useState(() => read(KEYS.open, "open") !== "closed");
   const [active, setActive] = useState(null);
