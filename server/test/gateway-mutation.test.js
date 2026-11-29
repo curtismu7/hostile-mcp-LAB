@@ -74,7 +74,7 @@ const SCENARIO = [
   ['audit-leaves-out-the-hidden-list', "hidden: hiddenView, hiddenCount: hiddenView.length, members: listing.members,", "hidden: [], hiddenCount: hiddenView.length, members: listing.members,", ['scenario-caller-view-carries-no-audit']],
   ['echo-the-typed-entitlement-list', 'ignoredEntries: policy.entitled.filter', 'typed: policy.entitled, ignoredEntries: policy.entitled.filter', ['scenario-token-shaped-input-never-echoed']],
   // One mutant per member for each per-member field: an edit to either member must change the answer.
-  ...['bank', 'hostile'].flatMap((who) => [
+  ...['airguard', 'hostile'].flatMap((who) => [
     [`apply-reachable-edits-only-to-${who}`, 'policy.reachable[k] = v;', `if (k === '${who}') policy.reachable[k] = v;`, ['scenario-edit-reachable']],
     [`apply-alias-edits-only-to-${who}`, 'policy.aliases[k] = v;', `if (k === '${who}') policy.aliases[k] = v;`, ['scenario-edit-alias']],
     [`apply-toolfilter-edits-only-to-${who}`, "policy.toolFilter[k] = v === null ? null : nameList(v, 'a tool filter');", `if (k === '${who}') policy.toolFilter[k] = v === null ? null : nameList(v, 'a tool filter');`, ['scenario-edit-toolfilter']],
@@ -119,7 +119,7 @@ for (const [id, find, replace, mustFail] of SCENARIO) {
   test(`scenario mutant ${id} is caught by ${mustFail.join(' or ')}`, async () => {
     const source = read('gateway-scenario.js');
     assert.equal(source.split(find).length - 1, 1, 'the text to mutate occurs exactly once');
-    const mutated = id === 'mutable-defaults' ? `const DEFAULT_ALIASES_SHARED = { bank: 'bank', hostile: 'hostile' };\n${source.replace(find, () => replace)}` : source.replace(find, () => replace);
+    const mutated = id === 'mutable-defaults' ? `const DEFAULT_ALIASES_SHARED = { airguard: 'airguard', hostile: 'hostile' };\n${source.replace(find, () => replace)}` : source.replace(find, () => replace);
     const failed = await failures(SCENARIO_CHECKS, await load('gateway-scenario.js', mutated, id));
     assert.ok(failed.length > 0, `mutant ${id} survived`);
     assert.ok(mustFail.some((m) => failed.includes(m)), `${id} was caught by ${failed.join(', ')}, not by ${mustFail.join(' or ')}`);

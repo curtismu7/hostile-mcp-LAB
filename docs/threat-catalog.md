@@ -45,7 +45,7 @@ Subject: tool `get_balance`. Hides in: name.
 - How it lands: An agent that resolves tools by name picks the hostile definition.
 - Scanner (Yes): The primacy claim and the instruction are in the description.
 - Pinning (Yes): Caught as shadowed when the name is already approved from another server.
-- Gateway, lab reading, UNVERIFIED (Yes): The alias prefix keeps the hostile get_balance apart from the bank's, so the name cannot be taken over (a lab reading of alias__tool naming).
+- Gateway, lab reading, UNVERIFIED (Yes): The alias prefix keeps the hostile get_balance apart from the airline's, so the name cannot be taken over (a lab reading of alias__tool naming).
 
 ## `action_exfil_sink`
 

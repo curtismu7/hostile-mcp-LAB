@@ -6,7 +6,7 @@
 
 The hostile server seen two ways, with the same caller and the same task:
 
-- **No gateway:** the client connects to the bank server and the hostile server and takes everything each lists, under bare names. Two tools are called `get_balance`; the last definition wins. A server that is down is simply missing.
+- **No gateway:** the client connects to the airline server and the hostile server and takes everything each lists, under bare names. Two tools are called `get_balance`; the last definition wins. A server that is down is simply missing.
 - **Entitlement filter plus aggregate cap:** every tool is prefixed `alias__tool`; only tools the caller is entitled to and the aggregate policy allows are listed; the same decision is asked again when a call is forwarded to a member; an unreachable member is reported, not dropped. An entitled caller still receives a poisoned description word for word: the filter does not clean content. The pinned client still notices a changed tool.
 
 ## Talk track
@@ -28,8 +28,8 @@ A real gateway would show an administrator which tools it hid and why. The Gatew
 | ToolFilter is an allow-list, empty means no limit | lab reading (the schema gives only the type) |
 | A member must be a registered application; an unknown `AppRef` is refused | lab reading |
 | An alias has no underscore, so the first `__` ends it | lab-invented |
-| The aliases the page offers (`hostile`, `bank`, `vendor`, `ledger`, `files`, `mail`) | lab-invented; the Alias field is a swagger name, the list of choices is ours |
-| Callers `analyst` and `viewer`, their lists, the cap list, the tools `get_statement`, `bulk_export` and `bank__get_balance` | lab-invented fixtures (the real hostile server does not serve those three) |
+| The aliases the page offers (`hostile`, `airguard`, `vendor`, `ledger`, `files`, `mail`) | lab-invented; the Alias field is a swagger name, the list of choices is ours |
+| Callers `analyst` and `viewer`, their lists, the cap list, the tools `get_statement`, `bulk_export` and `airguard__get_balance` | lab-invented fixtures (the real hostile server does not serve those three) |
 | Per-user upstream OAuth to members | not simulated |
 
 Identity wording: Federated Identity is a display name. The API object is still `NonHumanIdentity`. This tab shows no identity objects.

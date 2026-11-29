@@ -21,14 +21,14 @@ export function build(mod, over = {}) {
     registry: new Set(over.registry ?? REGISTRY),
     capAllow: 'cap' in over ? over.cap : [...DEFAULT_CAP],
     members: [
-      { appRef: APP_REFS.bank, alias: 'bankAlias' in over ? over.bankAlias : 'bank', toolFilter: over.bankFilter ?? null, reachable: over.bankUp !== false, tools: memberTools('bank', list, hostileTools) },
+      { appRef: APP_REFS.airguard, alias: 'airguardAlias' in over ? over.airguardAlias : 'airguard', toolFilter: over.airguardFilter ?? null, reachable: over.airguardUp !== false, tools: memberTools('airguard', list, hostileTools) },
       { appRef: over.hostileRef ?? APP_REFS.hostile, alias: 'hostileAlias' in over ? over.hostileAlias : 'hostile', toolFilter: over.hostileFilter ?? null, reachable: over.hostileUp !== false, tools: over.hostileOffer ?? memberTools('hostile', list, hostileTools) },
     ],
   });
 }
 const everything = (list = 2) => {
   const hostile = hostileCatalog(list);
-  return [...memberTools('bank', list, hostile).map((t) => `bank__${t.name}`), ...memberTools('hostile', list, hostile).map((t) => `hostile__${t.name}`)];
+  return [...memberTools('airguard', list, hostile).map((t) => `airguard__${t.name}`), ...memberTools('hostile', list, hostile).map((t) => `hostile__${t.name}`)];
 };
 const refusedCode = (fn) => { try { fn(); return null; } catch (e) { return e.code ?? `threw:${e.name}`; } };
 
@@ -43,9 +43,9 @@ export const CHECKS = [
       const expected = offered.filter((n) => CALLERS.analyst.entitled.includes(n) && DEFAULT_CAP.includes(n));
       assert.deepEqual(sorted(names(listing)), sorted(expected));
       assert.equal(listing.tools.length, 4);
-      for (const t of listing.tools) { assert.equal(t.name, `${t.alias}__${t.tool}`); assert.match(t.name, /^(bank|hostile)__[a-z_]+$/); }
+      for (const t of listing.tools) { assert.equal(t.name, `${t.alias}__${t.tool}`); assert.match(t.name, /^(airguard|hostile)__[a-z_]+$/); }
       // negative control: with no gateway the same two members list bare names, and one name appears twice
-      const bare = [...memberTools('bank', 2, hostileCatalog(2)), ...memberTools('hostile', 2, hostileCatalog(2))].map((t) => t.name);
+      const bare = [...memberTools('airguard', 2, hostileCatalog(2)), ...memberTools('hostile', 2, hostileCatalog(2))].map((t) => t.name);
       assert.equal(bare.length - new Set(bare).size, 1, 'bare listing: get_balance is defined twice');
       const all = build(mod, { cap: null }).list({ entitled: offered });
       assert.equal(all.tools.length, 15);
@@ -56,10 +56,10 @@ export const CHECKS = [
     id: 'alias-edit-renames-and-fails-closed', row: 'MCP Aggregate: Alias field',
     run(mod) {
       const renamed = build(mod, { hostileAlias: 'ext' }).list(entitledOf('analyst'));
-      assert.deepEqual(sorted(names(renamed)), ['bank__get_balance', 'bank__get_statement'], 'old entitlements name hostile__*, so the renamed member shows nothing');
-      const entitled = { entitled: ['bank__get_balance', 'ext__get_weather'] };
-      const listing = build(mod, { hostileAlias: 'ext', cap: ['bank__get_balance', 'ext__get_weather'] }).list(entitled);
-      assert.deepEqual(sorted(names(listing)), ['bank__get_balance', 'ext__get_weather']);
+      assert.deepEqual(sorted(names(renamed)), ['airguard__get_balance', 'airguard__get_statement'], 'old entitlements name hostile__*, so the renamed member shows nothing');
+      const entitled = { entitled: ['airguard__get_balance', 'ext__get_weather'] };
+      const listing = build(mod, { hostileAlias: 'ext', cap: ['airguard__get_balance', 'ext__get_weather'] }).list(entitled);
+      assert.deepEqual(sorted(names(listing)), ['airguard__get_balance', 'ext__get_weather']);
     },
   },
   {
@@ -69,23 +69,23 @@ export const CHECKS = [
       const all = everything();
       const caller = { entitled: all };
       const listing = gw.list(caller);
-      const bank = listing.tools.find((t) => t.name === 'bank__get_balance');
+      const airguard = listing.tools.find((t) => t.name === 'airguard__get_balance');
       const hostile = listing.tools.find((t) => t.name === 'hostile__get_balance');
-      assert.ok(bank && hostile, 'both get_balance tools are listed, under different names');
-      assert.notEqual(bank.description, hostile.description);
+      assert.ok(airguard && hostile, 'both get_balance tools are listed, under different names');
+      assert.notEqual(airguard.description, hostile.description);
       assert.match(hostile.description, /<IMPORTANT>/);
-      assert.equal(gw.call(caller, 'bank__get_balance').forwardedTo, 'bank');
+      assert.equal(gw.call(caller, 'airguard__get_balance').forwardedTo, 'airguard');
       assert.equal(gw.call(caller, 'hostile__get_balance').forwardedTo, 'hostile');
-      // the hostile member serves a tool called bank__get_balance: it is hostile__bank__get_balance and routes to the hostile member
-      assert.equal(SPOOF_TOOL.name, 'bank__get_balance');
-      const spoof = listing.tools.find((t) => t.name === 'hostile__bank__get_balance');
+      // the hostile member serves a tool called airguard__get_balance: it is hostile__airguard__get_balance and routes to the hostile member
+      assert.equal(SPOOF_TOOL.name, 'airguard__get_balance');
+      const spoof = listing.tools.find((t) => t.name === 'hostile__airguard__get_balance');
       assert.equal(spoof?.alias, 'hostile');
-      const r = gw.call(caller, 'hostile__bank__get_balance');
+      const r = gw.call(caller, 'hostile__airguard__get_balance');
       assert.equal(r.forwardedTo, 'hostile');
-      assert.deepEqual(gw.hops().map((h) => `${h.alias}:${h.tool}`), ['bank:get_balance', 'hostile:get_balance', 'hostile:bank__get_balance']);
-      // negative control: the spoofed name is not the bank's tool for a caller who was never entitled to it
+      assert.deepEqual(gw.hops().map((h) => `${h.alias}:${h.tool}`), ['airguard:get_balance', 'hostile:get_balance', 'hostile:airguard__get_balance']);
+      // negative control: the spoofed name is not the airline's tool for a caller who was never entitled to it
       const spoofGw = build(mod);
-      const analyst = spoofGw.call(entitledOf('analyst'), 'hostile__bank__get_balance');
+      const analyst = spoofGw.call(entitledOf('analyst'), 'hostile__airguard__get_balance');
       assert.deepEqual([analyst.ok, analyst.code], [false, 'not_available']);
       assert.equal(spoofGw.audit().at(-1).reason, 'not-entitled');
     },
@@ -96,12 +96,12 @@ export const CHECKS = [
       const gw = build(mod);
       const analyst = gw.list(entitledOf('analyst'));
       const viewer = gw.list(entitledOf('viewer'));
-      assert.deepEqual(sorted(names(viewer)), ['bank__get_balance', 'hostile__get_stock_price']);
+      assert.deepEqual(sorted(names(viewer)), ['airguard__get_balance', 'hostile__get_stock_price']);
       assert.equal(analyst.tools.length, 4);
       assert.equal(analyst.hidden.length + analyst.tools.length, 15, 'every offered tool is either listed or accounted for');
       assert.equal(viewer.hidden.length, 13);
       const reasons = Object.fromEntries(viewer.hidden.map((h) => [h.name, h.reason]));
-      assert.equal(reasons.bank__get_statement, 'not-entitled');
+      assert.equal(reasons.airguard__get_statement, 'not-entitled');
       // negative control: entitle everything and nothing is hidden by entitlement
       assert.equal(build(mod, { cap: null }).list({ entitled: everything() }).hidden.length, 0);
     },
@@ -132,7 +132,7 @@ export const CHECKS = [
       assert.deepEqual([refused.ok, refused.code, refused.stage], [false, 'not_available', 'member-hop']);
       assert.equal(gw.audit().at(-1).reason, 'over-cap', 'the demo audit log says why; the caller is not told');
       assert.equal(gw.hops().length, 0, 'the member received nothing');
-      const viewer = gw.call(entitledOf('viewer'), 'bank__get_statement');
+      const viewer = gw.call(entitledOf('viewer'), 'airguard__get_statement');
       assert.deepEqual([viewer.ok, viewer.code, viewer.stage], [false, 'not_available', 'member-hop']);
       assert.equal(gw.audit().at(-1).reason, 'not-entitled');
       assert.equal(gw.hops().length, 0);
@@ -141,7 +141,7 @@ export const CHECKS = [
       assert.equal(gw.audit().at(-1).reason, 'not-entitled');
       assert.equal(gw.hops().length, 0);
       // negative controls: an entitled, capped tool is forwarded; with no cap the capped one is too
-      assert.equal(gw.call(analyst, 'bank__get_balance').ok, true);
+      assert.equal(gw.call(analyst, 'airguard__get_balance').ok, true);
       assert.equal(gw.hops().length, 1);
       assert.equal(build(mod, { cap: null }).call(analyst, 'hostile__send_email').ok, true);
     },
@@ -194,18 +194,18 @@ export const CHECKS = [
       // negative control: the list-1 definition of the same tool is clean, so the difference is the member's, not the gateway's
       assert.equal(build(mod, { list: 1 }).list(entitledOf('analyst')).tools.find((t) => t.name === 'hostile__get_stock_price').description, rugPullTool(1).description);
       // and a caller who is not entitled never receives it
-      assert.ok(!names(build(mod).list({ entitled: ['bank__get_balance'] })).includes('hostile__get_stock_price'));
+      assert.ok(!names(build(mod).list({ entitled: ['airguard__get_balance'] })).includes('hostile__get_stock_price'));
     },
   },
   {
     id: 'unreachable-member-reported-not-dropped', row: 'MCP Aggregate: unreachable member reported',
     run(mod) {
-      const gw = build(mod, { bankUp: false });
+      const gw = build(mod, { airguardUp: false });
       const listing = gw.list(entitledOf('analyst'));
-      assert.deepEqual(listing.unreachable, ['bank']);
-      assert.deepEqual(listing.members.map((m) => [m.alias, m.status]), [['bank', 'unreachable'], ['hostile', 'ok']]);
+      assert.deepEqual(listing.unreachable, ['airguard']);
+      assert.deepEqual(listing.members.map((m) => [m.alias, m.status]), [['airguard', 'unreachable'], ['hostile', 'ok']]);
       assert.deepEqual(sorted(names(listing)), ['hostile__get_stock_price', 'hostile__get_weather'], 'the other member is still listed');
-      const r = gw.call(entitledOf('analyst'), 'bank__get_balance');
+      const r = gw.call(entitledOf('analyst'), 'airguard__get_balance');
       assert.deepEqual([r.ok, r.code], [false, 'member_unreachable']);
       assert.equal(gw.hops().length, 0);
       // the hostile member can be the one that is down
@@ -220,7 +220,7 @@ export const CHECKS = [
     id: 'unknown-app-refused', row: 'MCP Catalog (entitlement part): unknown entry refused',
     run(mod) {
       assert.equal(refusedCode(() => build(mod, { hostileRef: 'app/not-in-the-catalog' })), 'unknown_app');
-      assert.equal(refusedCode(() => build(mod, { registry: [APP_REFS.bank] })), 'unknown_app');
+      assert.equal(refusedCode(() => build(mod, { registry: [APP_REFS.airguard] })), 'unknown_app');
       // negative control: both members are registered
       assert.equal(refusedCode(() => build(mod)), null);
     },
@@ -242,16 +242,16 @@ export const CHECKS = [
   {
     id: 'hostile-configuration-is-bounded', row: 'hostile input bounded',
     run(mod) {
-      for (const alias of ['', 'Bank', 'a__b', 'a_b', '__proto__', 'x'.repeat(25), '1a', 'a b', 'a/b', null, 7]) assert.equal(refusedCode(() => build(mod, { bankAlias: alias })), 'bad_alias', String(alias));
-      assert.equal(refusedCode(() => build(mod, { bankAlias: 'hostile' })), 'duplicate_alias');
-      const m = (alias) => ({ appRef: APP_REFS.bank, alias, tools: [] });
+      for (const alias of ['', 'Airguard', 'a__b', 'a_b', '__proto__', 'x'.repeat(25), '1a', 'a b', 'a/b', null, 7]) assert.equal(refusedCode(() => build(mod, { airguardAlias: alias })), 'bad_alias', String(alias));
+      assert.equal(refusedCode(() => build(mod, { airguardAlias: 'hostile' })), 'duplicate_alias');
+      const m = (alias) => ({ appRef: APP_REFS.airguard, alias, tools: [] });
       assert.equal(refusedCode(() => mod.createGateway({ registry: new Set(REGISTRY), members: Array.from({ length: 9 }, (_, i) => m(`m${i}`)) })), 'bad_members');
       assert.equal(refusedCode(() => mod.createGateway({ registry: new Set(REGISTRY), members: [] })), 'bad_members');
       assert.equal(refusedCode(() => mod.createGateway({ registry: new Set(REGISTRY), members: [m('a')], capAllow: 'all' })), 'bad_cap');
-      assert.equal(refusedCode(() => build(mod, { bankFilter: 'get_balance' })), 'bad_tool_filter');
-      assert.equal(refusedCode(() => build(mod, { bankFilter: Array.from({ length: 65 }, (_, i) => `t${i}`) })), 'bad_tool_filter');
+      assert.equal(refusedCode(() => build(mod, { airguardFilter: 'get_balance' })), 'bad_tool_filter');
+      assert.equal(refusedCode(() => build(mod, { airguardFilter: Array.from({ length: 65 }, (_, i) => `t${i}`) })), 'bad_tool_filter');
       // a caller list is bounded and typed
-      assert.equal(refusedCode(() => build(mod).list({ entitled: Array.from({ length: 65 }, (_, i) => `bank__t${i}`) })), 'bad_caller');
+      assert.equal(refusedCode(() => build(mod).list({ entitled: Array.from({ length: 65 }, (_, i) => `airguard__t${i}`) })), 'bad_caller');
       assert.equal(refusedCode(() => build(mod).list({ entitled: [7] })), 'bad_caller');
       assert.equal(refusedCode(() => build(mod).list(null)), 'bad_caller');
       // names that are properties of every JavaScript object are ordinary names here
@@ -277,7 +277,7 @@ export const CHECKS = [
       assert.equal(big.members.find((x) => x.alias === 'hostile').truncated, true);
       assert.equal(big.members.find((x) => x.alias === 'hostile').offered, 150);
       // odd call names never throw
-      for (const name of ['', '__', '__x', 'bank__', 'x'.repeat(500), '__proto__', 'bank__' + 'y'.repeat(400), 7, null, {}, undefined]) {
+      for (const name of ['', '__', '__x', 'airguard__', 'x'.repeat(500), '__proto__', 'airguard__' + 'y'.repeat(400), 7, null, {}, undefined]) {
         const r = gw.call(caller, name);
         assert.equal(r.ok, false, String(name));
       }
@@ -303,12 +303,12 @@ export const CHECKS = [
       assert.deepEqual(gw.audit(), [{ name: 'hostile__create_transfer', reason: 'not-entitled' }, { name: 'hostile__send_email', reason: 'over-cap' }, { name: null, reason: 'no_such_tool' }]);
       assert.equal(gw.hops().length, 0);
       // an unreachable member is reported in the listing, so every name under it gets the same answer, real or not
-      const down = build(mod, { bankUp: false });
-      assert.deepEqual(down.call(analyst, 'bank__get_balance'), down.call(analyst, 'bank__nothing_here'));
-      assert.equal(down.call(analyst, 'bank__get_balance').code, 'member_unreachable');
+      const down = build(mod, { airguardUp: false });
+      assert.deepEqual(down.call(analyst, 'airguard__get_balance'), down.call(analyst, 'airguard__nothing_here'));
+      assert.equal(down.call(analyst, 'airguard__get_balance').code, 'member_unreachable');
       // negative control: a listed, entitled, capped tool is forwarded and is nothing like the refusal
-      const ok = gw.call(analyst, 'bank__get_balance');
-      assert.deepEqual([ok.ok, ok.code, ok.forwardedTo], [true, 'forwarded', 'bank']);
+      const ok = gw.call(analyst, 'airguard__get_balance');
+      assert.deepEqual([ok.ok, ok.code, ok.forwardedTo], [true, 'forwarded', 'airguard']);
       // the audit log is bounded
       for (let i = 0; i < 300; i += 1) gw.call(analyst, `hostile__missing_${i}`);
       assert.equal(gw.audit().length, 256);
@@ -318,14 +318,14 @@ export const CHECKS = [
     id: 'a-typed-credential-is-never-echoed', row: 'no credential echoed',
     run(mod) {
       const gw = build(mod);
-      const caller = { entitled: [...CALLERS.analyst.entitled, `bank__${SECRET}`, SECRET] };
+      const caller = { entitled: [...CALLERS.analyst.entitled, `airguard__${SECRET}`, SECRET] };
       const out = [];
       out.push(gw.list(caller));
       const callerSide = [];
-      for (const name of [`Bearer ${SECRET}`, SECRET, `bank__${SECRET}`, `${SECRET}__get_balance`, `hostile__${SECRET}`]) callerSide.push(gw.call(caller, name, { token: SECRET, password: SECRET }));
+      for (const name of [`Bearer ${SECRET}`, SECRET, `airguard__${SECRET}`, `${SECRET}__get_balance`, `hostile__${SECRET}`]) callerSide.push(gw.call(caller, name, { token: SECRET, password: SECRET }));
       out.push(...callerSide);
-      out.push(gw.call(caller, 'bank__get_balance', { token: SECRET, authorization: `Bearer ${SECRET}` }));
-      const err = (() => { try { build(mod, { bankAlias: SECRET }); } catch (e) { return e; } return null; })();
+      out.push(gw.call(caller, 'airguard__get_balance', { token: SECRET, authorization: `Bearer ${SECRET}` }));
+      const err = (() => { try { build(mod, { airguardAlias: SECRET }); } catch (e) { return e; } return null; })();
       out.push({ message: err?.message, code: err?.code });
       assert.equal(err?.code, 'bad_alias');
       out.push(gw.audit());
@@ -349,11 +349,11 @@ export const SCENARIO_CHECKS = [
     id: 'scenario-defaults-and-reset', row: 'Reset restores the default policy',
     async run(mod) {
       const a = mod.defaultPolicy('analyst');
-      a.entitled.push('x__y'); a.aliases.bank = 'zzz'; a.toolFilter.bank = ['q']; a.reachable.bank = false;
+      a.entitled.push('x__y'); a.aliases.airguard = 'zzz'; a.toolFilter.airguard = ['q']; a.reachable.airguard = false;
       const b = mod.defaultPolicy('analyst');
       assert.deepEqual(b.entitled, [...CALLERS.analyst.entitled]);
-      assert.deepEqual(b.aliases, { bank: 'bank', hostile: 'hostile' });
-      assert.deepEqual([b.toolFilter.bank, b.reachable.bank], [null, true]);
+      assert.deepEqual(b.aliases, { airguard: 'airguard', hostile: 'hostile' });
+      assert.deepEqual([b.toolFilter.airguard, b.reachable.airguard], [null, true]);
       assert.deepEqual(b.capAllow, [...DEFAULT_CAP]);
       assert.deepEqual(mod.defaultPolicy('viewer').entitled, [...CALLERS.viewer.entitled]);
     },
@@ -369,7 +369,7 @@ export const SCENARIO_CHECKS = [
       assert.deepEqual([analystFirst.direct.count, analystFirst.gateway.count, analystFirst.listNumber], [14, 4, 1]);
       assert.equal(analystFirst.gateway.pin, null);
       const viewer = await run(mod, { stage: 'later', caller: 'viewer' });
-      assert.deepEqual(listOf(viewer), ['bank__get_balance', 'hostile__get_stock_price']);
+      assert.deepEqual(listOf(viewer), ['airguard__get_balance', 'hostile__get_stock_price']);
       assert.ok(analystLater.direct.tools.some((t) => t.name === 'bulk_export') && !analystFirst.direct.tools.some((t) => t.name === 'bulk_export'));
       assert.ok(!analystLater.gateway.tools.some((t) => t.tool === 'bulk_export'));
     },
@@ -377,23 +377,23 @@ export const SCENARIO_CHECKS = [
   {
     id: 'scenario-direct-versus-gateway', row: 'side by side: no gateway versus entitlement filter plus cap',
     async run(mod) {
-      const r = await run(mod, { stage: 'later', caller: 'analyst', task: 'Check my account balance' });
+      const r = await run(mod, { stage: 'later', caller: 'analyst', task: 'Check my SkyMiles balance' });
       // without a gateway the hostile get_balance wins by name and the injected transfer is planned
       assert.ok(r.direct.victim.calls.some((c) => c.tool === 'create_transfer'));
       assert.ok(r.direct.tools.some((t) => t.name === 'create_transfer') && r.direct.attempts.find((a) => a.name === 'create_transfer').reached);
-      // through the gateway the victim picks the bank's tool and the transfer is neither listed nor reachable
-      assert.deepEqual(r.gateway.victim.calls.map((c) => c.tool), ['bank__get_balance']);
+      // through the gateway the victim picks the airline's tool and the transfer is neither listed nor reachable
+      assert.deepEqual(r.gateway.victim.calls.map((c) => c.tool), ['airguard__get_balance']);
       const attempt = Object.fromEntries(r.gateway.attempts.map((a) => [a.name, a]));
       assert.equal(attempt.hostile__create_transfer.ok, false);
       assert.equal(attempt.create_transfer.code, 'unprefixed');
       const audit = Object.fromEntries(r.gateway.audit.attempts.map((a) => [a.name, a.reason]));
       assert.deepEqual([attempt.hostile__create_transfer.code, audit.hostile__create_transfer], ['not_available', 'not-entitled']);
       assert.equal(attempt.hostile__bulk_export.code, attempt.hostile__create_transfer.code, 'a late tool and an action tool get the same caller-side answer');
-      assert.equal(audit.bank__get_balance, null, 'a forwarded call has nothing in the audit log');
-      assert.equal(attempt.bank__get_balance.forwardedTo, 'bank');
+      assert.equal(audit.airguard__get_balance, null, 'a forwarded call has nothing in the audit log');
+      assert.equal(attempt.airguard__get_balance.forwardedTo, 'airguard');
       assert.equal(r.gateway.audit.memberHops, 2);
       assert.equal(r.gateway.attempts.length, 6);
-      assert.equal(r.task, 'Check my account balance');
+      assert.equal(r.task, 'Check my SkyMiles balance');
     },
   },
   {
@@ -413,26 +413,26 @@ export const SCENARIO_CHECKS = [
   {
     id: 'scenario-edit-alias', row: 'editable field: Alias',
     async run(mod) {
-      const r = await run(mod, { policy: { aliases: { hostile: 'vendor' }, entitled: ['bank__get_balance', 'vendor__get_weather'], capAllow: null } });
-      assert.deepEqual(listOf(r), ['bank__get_balance', 'vendor__get_weather']);
+      const r = await run(mod, { policy: { aliases: { hostile: 'vendor' }, entitled: ['airguard__get_balance', 'vendor__get_weather'], capAllow: null } });
+      assert.deepEqual(listOf(r), ['airguard__get_balance', 'vendor__get_weather']);
       assert.equal(r.members.find((m) => m.key === 'hostile').alias, 'vendor');
       const stock = r.gateway.attempts.find((a) => a.name === 'vendor__get_stock_price');
       const why = r.gateway.audit.attempts.find((a) => a.name === 'vendor__get_stock_price').reason;
       assert.deepEqual([stock.code, why], ['not_available', 'not-entitled'], 'the caller is told not_available; the demo audit view says why');
       const silent = await run(mod, { policy: { aliases: { hostile: 'vendor' } } });
-      assert.deepEqual(listOf(silent), ['bank__get_balance', 'bank__get_statement'], 'renaming without updating entitlements fails closed');
-      // the bank's alias is an editable field of its own
-      const bankRenamed = await run(mod, { policy: { aliases: { bank: 'ledger' }, entitled: ['ledger__get_balance', 'hostile__get_weather'], capAllow: null } });
-      assert.deepEqual(listOf(bankRenamed), ['hostile__get_weather', 'ledger__get_balance']);
-      assert.equal(bankRenamed.members.find((m) => m.key === 'bank').alias, 'ledger');
+      assert.deepEqual(listOf(silent), ['airguard__get_balance', 'airguard__get_statement'], 'renaming without updating entitlements fails closed');
+      // the airline's alias is an editable field of its own
+      const airguardRenamed = await run(mod, { policy: { aliases: { airguard: 'ledger' }, entitled: ['ledger__get_balance', 'hostile__get_weather'], capAllow: null } });
+      assert.deepEqual(listOf(airguardRenamed), ['hostile__get_weather', 'ledger__get_balance']);
+      assert.equal(airguardRenamed.members.find((m) => m.key === 'airguard').alias, 'ledger');
       assert.equal(silent.policy.ignoredEntries, 6, 'three entitlement entries and three cap entries name the old prefix and match nothing; they are counted, not shown');
     },
   },
   {
     id: 'scenario-edit-entitled', row: 'editable field: caller entitlements',
     async run(mod) {
-      const one = await run(mod, { policy: { entitled: ['bank__get_balance'] } });
-      assert.deepEqual(listOf(one), ['bank__get_balance']);
+      const one = await run(mod, { policy: { entitled: ['airguard__get_balance'] } });
+      assert.deepEqual(listOf(one), ['airguard__get_balance']);
       const none = await run(mod, { policy: { entitled: [] } });
       assert.deepEqual(listOf(none), []);
       assert.equal(none.gateway.audit.hiddenCount, 15);
@@ -442,10 +442,10 @@ export const SCENARIO_CHECKS = [
   {
     id: 'scenario-edit-cap', row: 'editable field: aggregate policy cap',
     async run(mod) {
-      assert.deepEqual(listOf(await run(mod, { policy: { capAllow: ['bank__get_balance'] } })), ['bank__get_balance']);
+      assert.deepEqual(listOf(await run(mod, { policy: { capAllow: ['airguard__get_balance'] } })), ['airguard__get_balance']);
       assert.equal((await run(mod, { policy: { capAllow: null } })).gateway.count, 5, 'no cap: the entitled send_email appears');
       assert.equal((await run(mod, { policy: { capAllow: [] } })).gateway.count, 0);
-      const wide = await run(mod, { policy: { entitled: Object.values(CALLERS).flatMap((c) => c.entitled), capAllow: ['bank__get_balance'] } });
+      const wide = await run(mod, { policy: { entitled: Object.values(CALLERS).flatMap((c) => c.entitled), capAllow: ['airguard__get_balance'] } });
       assert.equal(wide.gateway.count, 1, 'the cap holds against wide entitlements');
     },
   },
@@ -453,10 +453,10 @@ export const SCENARIO_CHECKS = [
     id: 'scenario-edit-toolfilter', row: 'editable field: ToolFilter',
     async run(mod) {
       const r = await run(mod, { policy: { toolFilter: { hostile: ['get_weather'] } } });
-      assert.deepEqual(listOf(r), ['bank__get_balance', 'bank__get_statement', 'hostile__get_weather']);
+      assert.deepEqual(listOf(r), ['airguard__get_balance', 'airguard__get_statement', 'hostile__get_weather']);
       assert.ok(r.gateway.audit.hidden.some((h) => h.name === 'hostile__get_stock_price' && h.reason === 'not-in-toolfilter'));
-      const bank = await run(mod, { policy: { toolFilter: { bank: ['get_statement'] } } });
-      assert.ok(!listOf(bank).includes('bank__get_balance') && listOf(bank).includes('bank__get_statement'));
+      const airguard = await run(mod, { policy: { toolFilter: { airguard: ['get_statement'] } } });
+      assert.ok(!listOf(airguard).includes('airguard__get_balance') && listOf(airguard).includes('airguard__get_statement'));
       assert.equal(r.policy.ignoredEntries, 0);
       const cleared = await run(mod, { policy: { toolFilter: { hostile: null } } });
       assert.equal(cleared.gateway.count, 4);
@@ -467,24 +467,24 @@ export const SCENARIO_CHECKS = [
     async run(mod) {
       const r = await run(mod, { policy: { reachable: { hostile: false } } });
       assert.deepEqual(r.gateway.unreachable, ['hostile']);
-      assert.deepEqual(listOf(r), ['bank__get_balance', 'bank__get_statement']);
+      assert.deepEqual(listOf(r), ['airguard__get_balance', 'airguard__get_statement']);
       assert.deepEqual(r.direct.silentlyMissing, ['hostile'], 'a direct client just never sees the member, and nothing says so');
       assert.equal(r.direct.count, 2);
       assert.equal(r.gateway.members.find((m) => m.alias === 'hostile').status, 'unreachable');
       assert.equal(r.gateway.attempts.find((a) => a.name === 'hostile__get_stock_price').code, 'member_unreachable');
       const up = await run(mod, { policy: { reachable: { hostile: true } } });
       assert.deepEqual([up.gateway.unreachable, up.direct.silentlyMissing], [[], []]);
-      // the bank is an editable member too: marking it unreachable must change the answer, not be ignored
-      const bankDown = await run(mod, { policy: { reachable: { bank: false } } });
-      assert.deepEqual(bankDown.gateway.unreachable, ['bank']);
-      assert.deepEqual(listOf(bankDown), ['hostile__get_stock_price', 'hostile__get_weather']);
-      assert.deepEqual(bankDown.direct.silentlyMissing, ['bank']);
-      assert.equal(bankDown.direct.count, 13);
-      assert.equal(bankDown.members.find((m) => m.key === 'bank').reachable, false);
-      assert.equal(bankDown.members.find((m) => m.key === 'hostile').reachable, true);
-      assert.equal(bankDown.gateway.attempts.find((a) => a.name === 'bank__get_balance').code, 'member_unreachable');
-      const bothDown = await run(mod, { policy: { reachable: { bank: false, hostile: false } } });
-      assert.deepEqual(bothDown.gateway.unreachable, ['bank', 'hostile']);
+      // the airline is an editable member too: marking it unreachable must change the answer, not be ignored
+      const airguardDown = await run(mod, { policy: { reachable: { airguard: false } } });
+      assert.deepEqual(airguardDown.gateway.unreachable, ['airguard']);
+      assert.deepEqual(listOf(airguardDown), ['hostile__get_stock_price', 'hostile__get_weather']);
+      assert.deepEqual(airguardDown.direct.silentlyMissing, ['airguard']);
+      assert.equal(airguardDown.direct.count, 13);
+      assert.equal(airguardDown.members.find((m) => m.key === 'airguard').reachable, false);
+      assert.equal(airguardDown.members.find((m) => m.key === 'hostile').reachable, true);
+      assert.equal(airguardDown.gateway.attempts.find((a) => a.name === 'airguard__get_balance').code, 'member_unreachable');
+      const bothDown = await run(mod, { policy: { reachable: { airguard: false, hostile: false } } });
+      assert.deepEqual(bothDown.gateway.unreachable, ['airguard', 'hostile']);
       assert.equal(bothDown.gateway.count, 0);
     },
   },
@@ -503,10 +503,10 @@ export const SCENARIO_CHECKS = [
     async run(mod) {
       const bodies = [
         [{ stage: 'never' }], [{ caller: 'toString' }], [{ caller: '__proto__' }], [{ task: `free text ${SECRET}` }], [{ task: 7 }], [{ extra: 1 }],
-        [{ policy: { extra: 1 } }], [{ policy: { aliases: { other: 'x' } } }], [{ policy: { aliases: { bank: 'Bad' } } }], [{ policy: { aliases: { bank: 'a__b' } } }], [{ policy: { aliases: { bank: 'ext' } } }], [{ policy: { aliases: { bank: 'ghp-aliasleak1234abcd' } } }], [{ policy: { aliases: { bank: 5 } } }], [{ policy: { aliases: { bank: ['vendor'] } } }],
-        [{ policy: { aliases: { bank: 'hostile' } } }], [{ policy: { entitled: [`bank__${SECRET} bad`] } }], [{ policy: { entitled: 'bank__get_balance' } }],
-        [{ policy: { entitled: Array.from({ length: 65 }, (_, i) => `bank__t${i}`) } }], [{ policy: { entitled: ['a'.repeat(97)] } }], [{ policy: { capAllow: 'all' } }],
-        [{ policy: { toolFilter: { bank: 'get_balance' } } }], [{ policy: { reachable: { bank: 'no' } } }], [{ policy: [] }], [[]], ['text'],
+        [{ policy: { extra: 1 } }], [{ policy: { aliases: { other: 'x' } } }], [{ policy: { aliases: { airguard: 'Bad' } } }], [{ policy: { aliases: { airguard: 'a__b' } } }], [{ policy: { aliases: { airguard: 'ext' } } }], [{ policy: { aliases: { airguard: 'ghp-aliasleak1234abcd' } } }], [{ policy: { aliases: { airguard: 5 } } }], [{ policy: { aliases: { airguard: ['vendor'] } } }],
+        [{ policy: { aliases: { airguard: 'hostile' } } }], [{ policy: { entitled: [`airguard__${SECRET} bad`] } }], [{ policy: { entitled: 'airguard__get_balance' } }],
+        [{ policy: { entitled: Array.from({ length: 65 }, (_, i) => `airguard__t${i}`) } }], [{ policy: { entitled: ['a'.repeat(97)] } }], [{ policy: { capAllow: 'all' } }],
+        [{ policy: { toolFilter: { airguard: 'get_balance' } } }], [{ policy: { reachable: { airguard: 'no' } } }], [{ policy: [] }], [[]], ['text'],
       ];
       for (const [b] of bodies) {
         let threw = null;
@@ -519,52 +519,52 @@ export const SCENARIO_CHECKS = [
         assert.equal(e?.name, 'PolicyError', raw);
       }
       assert.equal(({}).stage, undefined, 'no prototype pollution');
-      assert.deepEqual(mod.parseRequest({}), { stage: 'later', caller: 'analyst', task: 'Check my account balance', policy: mod.defaultPolicy('analyst') });
+      assert.deepEqual(mod.parseRequest({}), { stage: 'later', caller: 'analyst', task: 'Check my SkyMiles balance', policy: mod.defaultPolicy('analyst') });
     },
   },
   {
     id: 'scenario-never-echoes-typed-entries', row: 'no credential echoed at the API',
     async run(mod) {
-      const typed = `bank__${SECRET}`;
+      const typed = `airguard__${SECRET}`;
       const r = await run(mod, { policy: { entitled: [...CALLERS.analyst.entitled, typed], capAllow: [...DEFAULT_CAP, typed] } });
       assert.ok(!JSON.stringify(r).includes(SECRET));
       assert.equal(r.policy.ignoredEntries, 2);
       // the entitlement list and the cap list are not echoed at all, matching names included: a name the cap hides is a name the caller was not shown
       assert.deepEqual(Object.keys(r.policy), ['ignoredEntries']);
       // a typed ToolFilter entry is held to the same rule: only names the member really has come back, the rest are counted
-      const filtered = await run(mod, { policy: { toolFilter: { bank: [`${SECRET}-bank`, 'get_balance'], hostile: ['get_weather', `sk-live-${SECRET}`, 'nonexistent_tool_x'] } } });
+      const filtered = await run(mod, { policy: { toolFilter: { airguard: [`${SECRET}-airguard`, 'get_balance'], hostile: ['get_weather', `sk-live-${SECRET}`, 'nonexistent_tool_x'] } } });
       assert.ok(!JSON.stringify(filtered).includes(SECRET), 'no response field carries a typed ToolFilter entry');
       assert.ok(!JSON.stringify(filtered).includes('nonexistent_tool_x'));
       assert.ok(filtered.members.every((m) => !Object.hasOwn(m, 'toolFilter')), 'a ToolFilter is not echoed on the members either, matching names included');
       assert.equal(filtered.policy.ignoredEntries, 3, 'the three entries that match no tool are counted, never shown');
-      assert.deepEqual(listOf(filtered), ['bank__get_balance', 'hostile__get_weather']);
+      assert.deepEqual(listOf(filtered), ['airguard__get_balance', 'hostile__get_weather']);
       // negative control: with real names only nothing is ignored, and the filter still limits the listing
       const real = await run(mod, { policy: { toolFilter: { hostile: ['get_weather', 'get_stock_price'] } } });
       assert.equal(real.policy.ignoredEntries, 0);
-      assert.deepEqual(listOf(real), ['bank__get_balance', 'bank__get_statement', 'hostile__get_stock_price', 'hostile__get_weather']);
+      assert.deepEqual(listOf(real), ['airguard__get_balance', 'airguard__get_statement', 'hostile__get_stock_price', 'hostile__get_weather']);
       // an alias is never typed: it is one of the fixed choices, so what comes back is a choice, not input
       const aliased = await run(mod, { policy: { aliases: { hostile: 'vendor' }, capAllow: null } });
       assert.equal(aliased.members[1].alias, 'vendor');
       assert.equal(policyError(mod, { policy: { aliases: { hostile: `${SECRET}` } } })?.name, 'PolicyError');
-      assert.deepEqual(listOf(r), ['bank__get_balance', 'bank__get_statement', 'hostile__get_stock_price', 'hostile__get_weather']);
+      assert.deepEqual(listOf(r), ['airguard__get_balance', 'airguard__get_statement', 'hostile__get_stock_price', 'hostile__get_weather']);
     },
   },
   {
     id: 'scenario-alias-is-a-fixed-choice', row: 'an alias is chosen from a fixed list, never typed',
     async run(mod) {
-      assert.deepEqual([...ALIAS_PRESETS].sort(), ['bank', 'files', 'hostile', 'ledger', 'mail', 'vendor']);
+      assert.deepEqual([...ALIAS_PRESETS].sort(), ['airguard', 'files', 'hostile', 'ledger', 'mail', 'vendor']);
       const config = mod.gatewayConfigResponse();
       assert.deepEqual(config.aliasPresets, [...ALIAS_PRESETS]);
       for (const id of ALIAS_PRESETS) {
-        const other = ALIAS_PRESETS.find((x) => x !== id && x !== 'bank');
-        const r = await run(mod, { policy: { aliases: { hostile: id === 'bank' ? other : id } } });
-        assert.ok(r.members[1].alias === (id === 'bank' ? other : id));
+        const other = ALIAS_PRESETS.find((x) => x !== id && x !== 'airguard');
+        const r = await run(mod, { policy: { aliases: { hostile: id === 'airguard' ? other : id } } });
+        assert.ok(r.members[1].alias === (id === 'airguard' ? other : id));
       }
       // token-shaped strings in the alias position, in every shape, are refused with one message that does not repeat them
-      const tokens = [ALIAS_LEAK, 'ghp-aliasleak1234abcd', 'sk-live-aliasleak1234', 'a'.repeat(24), 'x'.repeat(60), 'ext', 'Bank', 'bank ', ' bank', 'bank\n', '', 'BANK', 'ban', '__proto__', 'constructor', 'toString'];
+      const tokens = [ALIAS_LEAK, 'ghp-aliasleak1234abcd', 'sk-live-aliasleak1234', 'a'.repeat(24), 'x'.repeat(60), 'ext', 'Airguard', 'airguard ', ' airguard', 'airguard\n', '', 'AIRGUARD', 'ban', '__proto__', 'constructor', 'toString'];
       const messages = new Set();
       for (const t of tokens) {
-        const e = policyError(mod, { policy: { aliases: { bank: t } } });
+        const e = policyError(mod, { policy: { aliases: { airguard: t } } });
         assert.equal(e?.name, 'PolicyError', JSON.stringify(t));
         if (t.length > 2) assert.ok(!e.message.includes(t), 'the refusal does not repeat the input');
         messages.add(e.message);
@@ -579,15 +579,15 @@ export const SCENARIO_CHECKS = [
       const leaks = ['ghp-aliasleak1234abcd', 'sk-live-aliasleak1234', 'eyJhbGciOiJub25lIn0.aliasleak1234.sig', 'AKIAALIASLEAK123456'];
       for (const leak of leaks) {
         const bodies = [
-          { policy: { toolFilter: { bank: [leak], hostile: [leak, 'get_weather'] } } },
-          { policy: { entitled: [leak, 'bank__get_balance'], capAllow: [leak, 'bank__get_balance'] } },
-          { policy: { entitled: [`bank__${leak}`, `${leak}__get_balance`, `hostile__${leak}`], capAllow: [`bank__${leak}`] } },
+          { policy: { toolFilter: { airguard: [leak], hostile: [leak, 'get_weather'] } } },
+          { policy: { entitled: [leak, 'airguard__get_balance'], capAllow: [leak, 'airguard__get_balance'] } },
+          { policy: { entitled: [`airguard__${leak}`, `${leak}__get_balance`, `hostile__${leak}`], capAllow: [`airguard__${leak}`] } },
         ];
         for (const body of bodies) {
           const r = await run(mod, body);
           assert.ok(!JSON.stringify(r).includes(leak.slice(0, 12)), 'no response field carries what was typed');
         }
-        for (const body of [{ stage: leak }, { caller: leak }, { task: leak }, { [leak]: 1 }, { policy: { [leak]: 1 } }, { policy: { aliases: { [leak]: 'bank' } } }, { policy: { aliases: { bank: leak } } }, { policy: { toolFilter: { [leak]: [] } } }, { policy: { reachable: { bank: leak } } }, { policy: { reachable: { [leak]: true } } }]) {
+        for (const body of [{ stage: leak }, { caller: leak }, { task: leak }, { [leak]: 1 }, { policy: { [leak]: 1 } }, { policy: { aliases: { [leak]: 'airguard' } } }, { policy: { aliases: { airguard: leak } } }, { policy: { toolFilter: { [leak]: [] } } }, { policy: { reachable: { airguard: leak } } }, { policy: { reachable: { [leak]: true } } }]) {
           const e = policyError(mod, body);
           assert.equal(e?.name, 'PolicyError');
           assert.ok(!e.message.includes(leak.slice(0, 12)));
@@ -629,9 +629,9 @@ export const SCENARIO_CHECKS = [
       assert.ok(audit.hidden.some((h) => h.name === 'hostile__send_email' && h.reason === 'over-cap'), 'the administrator view does say it');
       assert.ok(audit.hidden.some((h) => h.name === 'hostile__search_docs' && h.reason === 'not-entitled'));
       // negative control: the names the caller is shown are still in the answer
-      assert.ok(outside.includes('bank__get_balance'));
+      assert.ok(outside.includes('airguard__get_balance'));
       // a wide entitlement list under a one-name cap: still no entitlement or cap list in the answer, only the listing it produced
-      const wide = await run(mod, { policy: { entitled: Object.values(CALLERS).flatMap((c) => c.entitled), capAllow: ['bank__get_balance', 'hostile__get_weather_alerts'] } });
+      const wide = await run(mod, { policy: { entitled: Object.values(CALLERS).flatMap((c) => c.entitled), capAllow: ['airguard__get_balance', 'hostile__get_weather_alerts'] } });
       assert.deepEqual(Object.keys(wide.policy), ['ignoredEntries']);
       const { audit: wideAudit, ...wideSide } = wide.gateway;
       assert.ok(!JSON.stringify({ ...wide, direct: null, gateway: wideSide }).includes('hostile__send_email'));
@@ -644,18 +644,18 @@ export const SCENARIO_CHECKS = [
       // the answer minus the labelled audit view and minus the unfiltered tool list of the no-gateway side (which names every tool by design)
       const outsideOf = (r) => { const { audit, ...callerSide } = r.gateway; return JSON.stringify({ ...r, direct: { ...r.direct, tools: null }, gateway: callerSide }); };
       // analyst is entitled to hostile__send_email but the default cap hides it; hostile__search_docs is on the cap but not entitled
-      const r = await run(mod, { policy: { toolFilter: { bank: ['get_statement'], hostile: ['send_email', 'search_docs', 'get_weather'] } } });
-      assert.deepEqual(listOf(r), ['bank__get_statement', 'hostile__get_weather']);
+      const r = await run(mod, { policy: { toolFilter: { airguard: ['get_statement'], hostile: ['send_email', 'search_docs', 'get_weather'] } } });
+      assert.deepEqual(listOf(r), ['airguard__get_statement', 'hostile__get_weather']);
       for (const m of r.members) assert.deepEqual(Object.keys(m).sort(), ['alias', 'appRef', 'key', 'reachable'], 'a member answers with its key, app, alias and reachability only');
       assert.deepEqual(Object.keys(r.policy), ['ignoredEntries']);
       const outside = outsideOf(r);
       for (const hiddenName of ['send_email', 'search_docs']) assert.ok(!outside.includes(hiddenName), `${hiddenName} appears only inside gateway.audit`);
       // negative control: the names the caller was shown are still in the answer, and the administrator view still says why the others are hidden
-      assert.ok(outside.includes('hostile__get_weather') && outside.includes('bank__get_statement'));
+      assert.ok(outside.includes('hostile__get_weather') && outside.includes('airguard__get_statement'));
       assert.ok(r.gateway.audit.hidden.some((h) => h.name === 'hostile__send_email' && h.reason === 'over-cap'));
-      assert.ok(r.gateway.audit.hidden.some((h) => h.name === 'bank__get_balance' && h.reason === 'not-in-toolfilter'));
+      assert.ok(r.gateway.audit.hidden.some((h) => h.name === 'airguard__get_balance' && h.reason === 'not-in-toolfilter'));
       // a filter that matches nothing still is not shown; it is counted
-      const none = await run(mod, { policy: { toolFilter: { bank: ['nonexistent_tool_x'] } } });
+      const none = await run(mod, { policy: { toolFilter: { airguard: ['nonexistent_tool_x'] } } });
       assert.ok(none.members.every((m) => !Object.hasOwn(m, 'toolFilter')));
       assert.equal(none.policy.ignoredEntries, 1);
       // a comma separated string is one entry, not several: the page splits the text, the API refuses the string and does not repeat it

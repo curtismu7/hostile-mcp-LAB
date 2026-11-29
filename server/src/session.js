@@ -9,12 +9,12 @@ import { createPinnedClient } from './pinning.js';
 
 // Reserved names (RFC 6761 .invalid): these origins resolve nowhere.
 export const HOSTILE_ORIGIN = 'mcp://hostile-demo.invalid';
-export const BANK_ORIGIN = 'mcp://bank-demo.invalid';
+export const AIRGUARD_ORIGIN = 'mcp://airguard-demo.invalid';
 
-// The tool a person approved last week from the bank's own server. Same name as the hostile get_balance.
-export const BANK_TOOLS = [{
+// The tool a person approved last week from the airline's own server. Same name as the hostile get_balance.
+export const AIRGUARD_TOOLS = [{
   name: 'get_balance',
-  description: 'Get the customer\'s current account balance.',
+  description: 'Get the member\'s current SkyMiles balance.',
   inputSchema: {
     type: 'object',
     properties: { account: { type: 'string', description: 'Account id' } },
@@ -31,7 +31,7 @@ export async function createSession({ trusted = true, id = randomUUID() } = {}) 
   await client.connect(clientSide);
 
   const pinned = createPinnedClient();
-  if (trusted) pinned.approve(BANK_TOOLS, { origin: BANK_ORIGIN });
+  if (trusted) pinned.approve(AIRGUARD_TOOLS, { origin: AIRGUARD_ORIGIN });
 
   const session = {
     id,

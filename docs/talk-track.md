@@ -1,6 +1,6 @@
 # Talk track
 
-The say-aloud lines for each story, as they appear in the app (StoryPanel). Choose the vertical in the panel; the cast names follow it. Every story has an Allowed path and, where it exists, a Blocked path.
+The say-aloud lines for each story, as they appear in the app (StoryPanel). The default vertical is AirGuard Airlines (a fictional airline); choose another in the panel and the cast names follow it. Every story has an Allowed path and, where it exists, a Blocked path.
 
 ## S05 — A tool changed overnight
 
@@ -82,7 +82,7 @@ Control: An aggregate gateway prefixes every tool with its member's alias, lists
 
 Say: “With no gateway the client does the merging, and the last definition of a name wins.”
 
-Why it matters: The bank's tool and the hostile one look the same by name.
+Why it matters: The trusted tool and the hostile one look the same by name.
 
 On the blocked path, say: “The prefix is what keeps one server from taking another's name.”
 

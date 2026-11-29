@@ -35,7 +35,7 @@ test("a drag is kept, and Reset puts the box back where it started", async () =>
   expect(at("gw")).toEqual([330, 110]);
   await userEvent.click(screen.getByRole("button", { name: "drag a box" }));
   expect(at("gw")).toEqual([111, 222]);
-  expect(at("bank")).toEqual([0, 0]); // negative control: only the dragged box moved
+  expect(at("airguard")).toEqual([0, 0]); // negative control: only the dragged box moved
   await userEvent.click(screen.getByRole("button", { name: "Reset" }));
   expect(at("gw")).toEqual([330, 110]);
 });

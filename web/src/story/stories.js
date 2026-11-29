@@ -5,7 +5,8 @@ const byFile = (mods) => Object.values(mods).map((m) => m.default ?? m);
 export const STORIES = byFile(import.meta.glob("../data/stories/*.json", { eager: true })).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 export const VERTICALS = byFile(import.meta.glob("../data/verticals/*.json", { eager: true }));
 
-export const DEFAULT_VERTICAL = "generic";
+// AirGuard Airlines (the airlines pack) is the default story; generic and banking stay selectable.
+export const DEFAULT_VERTICAL = "airlines";
 export const verticalById = (id) => VERTICALS.find((v) => v.id === id) || VERTICALS.find((v) => v.id === DEFAULT_VERTICAL);
 /** The story that runs on a page: the first one that names it, else null. */
 export const storyForMode = (mode) => STORIES.find((s) => s.modes.includes(mode)) || null;

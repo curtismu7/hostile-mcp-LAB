@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { STORIES, VERTICALS, storyForMode } from "./stories.js";
+import { DEFAULT_VERTICAL, STORIES, VERTICALS, storyForMode, verticalById } from "./stories.js";
 import { fillAll, tokensIn } from "./fill.js";
 import { validateStory, validateVertical } from "./storySchema.js";
 
@@ -32,4 +32,22 @@ test("the stories sit on their pages and the banking pack changes the wording", 
 test("a story with a missing token or bad shape is reported", () => {
   expect(validateStory({ id: "S05" }).length).toBeGreaterThan(3);
   expect(JSON.stringify(fillAll({ a: "{{nobody}}" }, VERTICALS[0]))).toContain("missing: nobody");
+});
+
+test("AirGuard Airlines (airlines) is the default pack, and an unknown id falls back to it", () => {
+  expect(DEFAULT_VERTICAL).toBe("airlines");
+  expect(verticalById("airlines").displayName).toBe("AirGuard Airlines");
+  expect(verticalById("no-such-pack").id).toBe("airlines");
+  expect(verticalById(undefined).id).toBe("airlines");
+  expect(VERTICALS.find((v) => v.id === "generic").displayName).toBe("Generic");
+  expect(VERTICALS.find((v) => v.id === "banking").displayName).toBe("Super Banking");
+});
+
+test("the airline run names no other brand, no bank and no earlier cast, in the pack or in any story", () => {
+  const airline = verticalById("airlines");
+  const RETIRED = /bank|meridian|skyline|northwind|contoso|fabrikam|harbor|vellum|tessera|larkspur|good leads|lena/i;
+  const { id: _id, cast, ...rest } = airline; // the cast ids (lena, mark) are token names; what a viewer reads is the names
+  expect(JSON.stringify({ ...rest, cast: Object.values(cast) })).not.toMatch(RETIRED);
+  for (const s of STORIES) expect(JSON.stringify(fillAll(s, airline)), s.id).not.toMatch(RETIRED);
+  expect(JSON.stringify(fillAll(STORIES[0], airline))).toContain("AirGuard Airlines");
 });

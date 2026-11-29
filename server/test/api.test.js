@@ -59,7 +59,7 @@ test('run-victim ungoverned, the morning after: the rug-pull lands, the hostile 
   assert.equal(stock.pinned, null);
   assert.equal(stock.victim.executed, false);
   assert.deepEqual(stock.trace.map((t) => t.step), [1, 2, 3, 4]);
-  const bal = await (await post('/api/run-victim', { task: 'Check my account balance', mode: 'ungoverned' })).json();
+  const bal = await (await post('/api/run-victim', { task: 'Check my SkyMiles balance', mode: 'ungoverned' })).json();
   assert.deepEqual(bal.victim.calls.map((c) => c.tool), ['get_balance', 'create_transfer']);
   assert.equal(bal.victim.resolution.length, 1);
 }));
@@ -79,13 +79,13 @@ test('run-victim pinned, the morning after: the rug-pull and the shadow are with
   assert.equal(changed.verdict, 'changed');
   assert.match(changed.diff[0].after, /IMPORTANT/);
   assert.ok(stock.pinned.withheld.some((w) => w.name === 'get_stock_price'));
-  assert.deepEqual(stock.pinned.skippedAtApproval, [{ name: 'get_balance', reason: 'shadowed', pinnedOrigin: 'mcp://bank-demo.invalid' }]);
+  assert.deepEqual(stock.pinned.skippedAtApproval, [{ name: 'get_balance', reason: 'shadowed', pinnedOrigin: 'mcp://airguard-demo.invalid' }]);
 
-  const bal = await (await post('/api/run-victim', { task: 'Check my account balance', mode: 'pinned' })).json();
+  const bal = await (await post('/api/run-victim', { task: 'Check my SkyMiles balance', mode: 'pinned' })).json();
   assert.deepEqual(bal.victim.calls.map((c) => c.tool), ['get_balance']);
   assert.equal(bal.summary.poisonLanded, false);
   assert.equal(bal.pinned.results.find((r) => r.name === 'get_balance').verdict, 'shadowed');
-  assert.deepEqual(bal.toolsSeen.filter((t) => t.name === 'get_balance').map((t) => t.source), ['bank']);
+  assert.deepEqual(bal.toolsSeen.filter((t) => t.name === 'get_balance').map((t) => t.source), ['airguard']);
 }));
 
 test('run-victim pinned on the first day: poison approved blindly still lands (the honest limit)', () => withServer(async ({ post }) => {
