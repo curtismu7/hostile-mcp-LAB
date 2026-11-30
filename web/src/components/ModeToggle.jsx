@@ -1,6 +1,5 @@
-// Rule 19: the Mock / Real toggle. This app is mock only (no outbound call of any kind, no tenant), so Real is always disabled and says why.
-// If the server ever reports a live version (realAvailable), Real switches it on through POST /api/mode.
-const NO_REAL = "This app has no live version: no outbound call of any kind, no tenant. Mock is the whole demo.";
+// Rule 19: the Mock / Real toggle. Real is disabled until the server reports realAvailable (the optional Privilege gateway card needs HMG_GW_* configured); then it switches through POST /api/mode.
+const NO_REAL = "Real needs the Privilege gateway settings (HMG_GW_*) configured. Mock keeps working.";
 const HOSTED = "The hosted build is Mock only.";
 
 export default function ModeToggle({ info, onSelect }) {

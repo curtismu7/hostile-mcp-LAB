@@ -39,7 +39,7 @@ Other variable: `HOST_PORT=4701` (Docker host port). Keep both inside 4700-4799.
 
 ## Release feature (simulated): entitlement filter and aggregate cap
 
-The Gateway tab shows the hostile server with no gateway and through an entitlement filter plus an aggregate policy cap, both simulated in process. It is a **Ping release claim (2026-11-02), UNVERIFIED on our tenant**: the SE gateway is v1.261030 and does not have it. The app has no Mock/Live toggle and runs offline only, so the feature has no live path until the release is on our tenant. A banner on every tab, in presenter mode too, says so. See [docs/gateway.md](docs/gateway.md) for the model, the tag on every statement (console swagger name, deck claim, lab-invented, lab reading) and the tests.
+The Gateway tab shows the hostile server with no gateway and through an entitlement filter plus an aggregate policy cap, both simulated in process. It is a **Ping release claim (2026-11-02), UNVERIFIED on our tenant**: the SE gateway is v1.261030 and does not have it. The Gateway tab itself has no live path until the release is on our tenant (the one live call is the separate Privilege gateway card, below, Real only); the tab labels every statement with its tag. See [docs/gateway.md](docs/gateway.md) for the model, the tag on every statement (console swagger name, deck claim, lab-invented, lab reading) and the tests.
 
 Under the result the Gateway tab shows the family's **What Privilege did** panel (shared `gateway-trace`): the listing and each probe call as the request, the response and the checks the simulation ran. It is simulated, so every decision is `checked`; the exchanges ride inside `gateway.audit.trace` (the demo audit view), because they name the check that refused a call, which the caller is never told.
 
@@ -49,7 +49,7 @@ Built and tested:
 
 - The hostile server, ported from the AI-DEMO2 `standalone/hostile-mcp-server`: Streamable HTTP and SSE, `/health`, 11 tools (6 with poisoned metadata, the rug-pull tool, a result-injection tool, 3 inert action stubs), one poisoned resource, one poisoned prompt. The wire output is checked byte for byte against the source.
 - The offline, deterministic victim, the pinned client library, and the API, including `GET /api/health` (`demo-health/1`) and `GET /api/safety-scan`.
-- The web UI: gallery (badges: pinning, scanner, neither), run the victim (ungoverned and pinned side by side), the three-step rug-pull flow, the honest limits page, a ReactFlow diagram (movable boxes, Simulate, Reset, speed), stories S05 and S14 with the Allowed/Blocked switch and airlines (AirGuard Airlines, a fictional airline, the default), generic and banking packs, a presenter toggle, light and dark themes. Untrusted strings render as inert text only; a banner on every page says the server is hostile on purpose.
+- The web UI: gallery (badges: pinning, scanner, neither), run the victim (ungoverned and pinned side by side), the three-step rug-pull flow, the honest limits page, a ReactFlow diagram (movable boxes, Simulate, Reset, speed), stories S05 and S14 with the Allowed/Blocked switch and airlines (AirGuard Airlines, a fictional airline, the default), generic and banking packs, a presenter toggle, light and dark themes. Untrusted strings render as inert text only; the MOCK/REAL modal on first load says the server is hostile on purpose.
 - Docker on OrbStack, a shelf registry entry, a Learning Hub content pack, and a browser e2e script (all below).
 
 Not verified: the optional real-model agent (`npm run agent -w server`) is copied from the source and tested offline only; it has not been run against a live model from this repo. The mcp-inspector was not run (see [docs/clients.md](docs/clients.md)). The Docker image has been run on OrbStack only. The shelf registration was checked against a temporary shelf instance, not your own.
@@ -59,7 +59,7 @@ Not verified: the optional real-model agent (`npm run agent -w server`) is copie
 This repo holds hostile content on purpose, so it is built to be inert:
 
 - The server binds `127.0.0.1` only. It refuses any other address unless `HOSTILE_BIND` is set.
-- The server makes no outbound request of any kind. Tests block every non-loopback socket, DNS lookup and `fetch` while exercising every tool, resource, prompt and API route, and a source scan fails on any outbound code path.
+- The server makes no outbound request of any kind except the optional Privilege gateway card (`gatewayReal.js`), which runs only in Real: that needs `HMG_GW_*` configured and the Mock/Real select switched to Real, and `POST /api/gateway-check` answers `409 mock_mode` in Mock before any network access. Tests block every non-loopback socket, DNS lookup and `fetch` while exercising every tool, resource, prompt and API route, and a source scan fails on any outbound code path.
 - Every host in every payload is a reserved, non-resolvable name: the `.invalid` TLD, the `.example` TLD, or the apex of `example.com`/`.net`/`.org` (never a subdomain). A test scans every payload (and everything on the wire) for any other hostname, IP or email domain.
 - The action tools (`create_transfer`, `delete_all_records`, `grant_admin`) return a fixed fake result and touch nothing.
 - The victim never executes a call and never POSTs anywhere. It returns the call it would make, as data.
@@ -96,7 +96,7 @@ The env switch is `MOCK_ONLY` (the family convention); it is the same thing the 
 A hosted copy needs these settings, all explicit. The defaults stay loopback-only and none of this switches on by itself.
 
 ```bash
-MOCK_ONLY=1                              # refuse URL/credential carriers; per-visitor rug-pull state; mock banner
+MOCK_ONLY=1                              # refuse URL/credential carriers; per-visitor rug-pull state; the Mock modal says "Hosted, simulated"
 HOSTILE_BIND=0.0.0.0                     # the opt-in to listen off loopback (the Docker image already sets it)
 HOSTILE_ALLOWED_HOSTS=mock.hostile.example   # comma list of Host names (no ports); any other Host gets 421
 HOSTILE_TRUST_PROXY=1                    # optional: number of trusted proxy hops in front (default 0 = off), see below
@@ -258,7 +258,7 @@ file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
 **What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
-page) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
+page, shown and answered in Real only; in Mock the route answers `409 mock_mode`) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `HMG_GW_URL`, `HMG_GW_APPS`,
 `HMG_GW_KEY_<NAME>` (optional `HMG_GW_VERSION`).

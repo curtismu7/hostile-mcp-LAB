@@ -163,7 +163,7 @@ test('without the explicit settings a non-loopback bind is refused and the host 
   await withServer({ MOCK_ONLY: '1' }, async ({ base }) => assert.equal((await fetch(`${base}/api/health`, { headers: { accept: 'application/json' } })).status, 200));
 });
 
-test('the deliberately-hostile banner and the mock banner are both served by the UI', () => {
+test('the deliberately-hostile line and the mock-only (hosted) line are both in the mode modal source', () => {
   const app = fs.readFileSync(new URL('../../web/src/App.jsx', import.meta.url), 'utf8');
   assert.match(app, /deliberately hostile/);
   assert.match(app, /mock-only/);

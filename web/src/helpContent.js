@@ -10,7 +10,7 @@ export const HELP_SECTIONS = [
   {
     heading: "What was measured, and what was not",
     body: [
-      "The release claim (Ping, 2026-11-02) is UNVERIFIED on our tenant: entitlement-aware discovery and the aggregate policy cap are simulated in this process. The app runs offline only — there is no live mode and no live path until the release is on our tenant.",
+      "The release claim (Ping, 2026-11-02) is UNVERIFIED on our tenant: entitlement-aware discovery and the aggregate policy cap are simulated in this process. The Gateway tab has no live path until the release is on our tenant. The only live call in the app is the optional Privilege gateway card, which runs in Real only and needs HMG_GW_* configured.",
       "The callers (analyst, viewer), their entitlement lists, the cap list, and the three simulated tools (get_statement, bulk_export, airguard__get_balance) are fixtures made for this page; the real hostile server does not serve those three. Every tool payload is shown as inert text, and every off-box address is a reserved .invalid or example name.",
       "The pin check (fingerprint each approved tool, refuse any tool whose fingerprint later changes) is the lab's model of a defence, not a measured product reading."
     ]
@@ -27,7 +27,7 @@ export const HELP_SECTIONS = [
   {
     heading: "Mock and Real",
     body: [
-      "Mock is the whole demo and the only mode. Real is not available: this app has no live version — no outbound call of any kind, no tenant. The Real choice is disabled with that explanation.",
+      "Mock is the whole demo. Real is available only on a local run with a Privilege gateway configured (HMG_GW_*), and then only the gateway card makes a live call; the victim, rug-pull and Gateway tab stay simulated. Otherwise the Real choice is disabled.",
       "Hosted, simulated: sample data only, nothing leaves this server. Reset clears your MCP sessions and list counters; the fixtures never change."
     ]
   }

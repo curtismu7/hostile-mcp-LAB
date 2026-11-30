@@ -2,10 +2,9 @@
    which main.jsx loads first. No purple: outcomes are green, amber and red, always with a word beside the colour. */
 :root[data-present="1"] body { font-size: 20px; }
 :root[data-present="1"] [data-admin-only] { display: none; }
-/* Page frame (STANDALONE-UI-PATTERNS.md section 3): one centred 1100px column; the simulation banner is its first child.
+/* Page frame (STANDALONE-UI-PATTERNS.md section 3): one centred 1100px column; no banner above the content (the mode modal carries the mode).
    No side padding: the body already has the 16px gutter. */
 .page { max-width: 2200px; margin: 0 auto; padding: 0.25rem 0 2rem; }
-.page > .banner, .page > .claim-banner { margin-bottom: 1rem; } /* a visible gap between the banners and the content */
 h1 { margin: 0; font-size: 1.25rem; }
 h2 { margin: 0.5rem 0 0.25rem; font-size: 1.4rem; }
 h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
@@ -131,9 +130,7 @@ th, td { padding: 0.5rem; border-bottom: 1px solid var(--border); text-align: le
 .wire__clients { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; font-size: 0.9rem; }
 @media (max-width: 600px) { .wire__clients { grid-template-columns: 1fr; } }
 
-/* Gateway page and the release-claim banner. Tokens only: no colour literals here. */
-.claim-banner { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--border); border-left: 4px solid var(--status-warn); border-radius: 8px; background: var(--surface-2); color: var(--text); font-size: 13px; }
-.claim-banner strong { font-weight: 700; }
+/* Gateway page and claim tags. Tokens only: no colour literals here. */
 .claim-tags { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-left: 0.25rem; }
 .claim-tag { display: inline-block; padding: 0.05rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .gw__controls { margin-bottom: 1rem; }
