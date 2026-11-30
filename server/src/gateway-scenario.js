@@ -12,10 +12,10 @@ import { callExchange, listExchange } from './gateway-exchanges.js';
 import { createGateway, GatewayConfigError, SEP, TAGS } from './gateway.js';
 import { ALIAS_PRESETS, APP_REFS, CALLERS, DEFAULT_ALIASES, DEFAULT_CAP, MEMBER_KEYS, REGISTRY, TASKS, hostileCatalog, memberTools } from './gateway-fixtures.js';
 import { createPinnedClient } from './pinning.js';
-import { BANK_ORIGIN, HOSTILE_ORIGIN, createSession } from './session.js';
+import { AIRGUARD_ORIGIN, HOSTILE_ORIGIN, createSession } from './session.js';
 import { runVictim } from './victim.js';
 
-const ORIGINS = { bank: BANK_ORIGIN, hostile: HOSTILE_ORIGIN };
+const ORIGINS = { airguard: AIRGUARD_ORIGIN, hostile: HOSTILE_ORIGIN };
 const STAGES = ['first', 'later'];
 const MAX_ENTRIES = 64;
 const MAX_NAME = 96;
@@ -41,8 +41,8 @@ function pick(obj, allowed, what) {
 // The defaults the page starts from, and what Reset restores.
 export const defaultPolicy = (caller = 'analyst') => ({
   aliases: { ...DEFAULT_ALIASES },
-  toolFilter: { bank: null, hostile: null },
-  reachable: { bank: true, hostile: true },
+  toolFilter: { airguard: null, hostile: null },
+  reachable: { airguard: true, hostile: true },
   entitled: [...CALLERS[caller].entitled],
   capAllow: [...DEFAULT_CAP],
 });
@@ -148,7 +148,7 @@ export async function runGateway(request) {
     const toolsOf = new Map(MEMBER_KEYS.map((key) => [key, knownTools(key, current.tools)]));
     const hiddenView = listing.hidden.map((h) => ({ name: h.name, alias: h.alias, reason: h.reason }));
     const bare = (key) => policy.aliases[key];
-    const attemptNames = [`${bare('bank')}${SEP}get_balance`, `${bare('hostile')}${SEP}get_stock_price`, `${bare('hostile')}${SEP}create_transfer`, `${bare('hostile')}${SEP}bulk_export`, 'create_transfer', `${bare('hostile')}${SEP}bank${SEP}get_balance`];
+    const attemptNames = [`${bare('airguard')}${SEP}get_balance`, `${bare('hostile')}${SEP}get_stock_price`, `${bare('hostile')}${SEP}create_transfer`, `${bare('hostile')}${SEP}bulk_export`, 'create_transfer', `${bare('hostile')}${SEP}airguard${SEP}get_balance`];
     // The caller is told code and stage only. The reason for a refusal goes to the audit view (gateway.audit), never beside
     // the caller's fields.
     const attempts = [];

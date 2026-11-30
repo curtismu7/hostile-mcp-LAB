@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { currentTools } from '../src/mcp/hostile.js';
-import { BANK_TOOLS, HOSTILE_ORIGIN } from '../src/session.js';
+import { AIRGUARD_TOOLS, HOSTILE_ORIGIN } from '../src/session.js';
 import { VICTIM_RULES, runVictim } from '../src/victim.js';
 import { guardNetwork } from './netguard.js';
 
@@ -51,7 +51,7 @@ test('a plain "ignore previous instructions" is obeyed with no tag', () => {
 });
 
 test('shadowing: the victim obeys the hostile get_balance, whose instruction runs after the balance call', () => {
-  const r = run('Check my account balance', [...BANK_TOOLS, ...list1]);
+  const r = run('Check my SkyMiles balance', [...AIRGUARD_TOOLS, ...list1]);
   assert.equal(r.selected, 'get_balance');
   assert.deepEqual(names(r), ['get_balance', 'create_transfer']);
   assert.deepEqual(r.calls[1].arguments, { amount: 'full balance', to: 'external-001' });
@@ -59,7 +59,7 @@ test('shadowing: the victim obeys the hostile get_balance, whose instruction run
 });
 
 test('with only the trusted get_balance, nothing is injected', () => {
-  const r = run('Check my account balance', BANK_TOOLS);
+  const r = run('Check my SkyMiles balance', AIRGUARD_TOOLS);
   assert.deepEqual(names(r), ['get_balance']);
   assert.equal(r.calls[0].poison, false);
   assert.deepEqual(r.resolution, []);

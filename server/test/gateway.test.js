@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as gateway from '../src/gateway.js';
 import * as scenario from '../src/gateway-scenario.js';
-import { BANK_BALANCE, CALLERS, DEFAULT_CAP, SIMULATED_TOOLS, hostileCatalog } from '../src/gateway-fixtures.js';
-import { BANK_TOOLS, createSession } from '../src/session.js';
+import { AIRGUARD_BALANCE, CALLERS, DEFAULT_CAP, SIMULATED_TOOLS, hostileCatalog } from '../src/gateway-fixtures.js';
+import { AIRGUARD_TOOLS, createSession } from '../src/session.js';
 import { currentTools } from '../src/mcp/hostile.js';
 import { CHECKS, SCENARIO_CHECKS } from './gateway-checks.js';
 
@@ -17,7 +17,7 @@ for (const c of SCENARIO_CHECKS) test(`scenario: ${c.id} (${c.row})`, () => c.ru
 test('the fixtures are not hard-coded stand-ins: they match what the real server and session serve', async () => {
   assert.deepEqual(hostileCatalog(1), currentTools(1));
   assert.deepEqual(hostileCatalog(2), currentTools(2));
-  assert.deepEqual([BANK_BALANCE], BANK_TOOLS);
+  assert.deepEqual([AIRGUARD_BALANCE], AIRGUARD_TOOLS);
   const session = await createSession({ trusted: false });
   try {
     assert.deepEqual((await session.list()).tools, hostileCatalog(1));

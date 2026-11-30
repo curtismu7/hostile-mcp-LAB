@@ -4,10 +4,10 @@
 //   pinned:     the client approved list #1 (trust on first use), checks list #2, and withholds any tool whose verdict
 //               is not ok before the victim sees it.
 //
-// Both clients are connected to two servers: the bank's (a trusted get_balance) and the hostile one. stage 'later'
+// Both clients are connected to two servers: the airline's (a trusted get_balance) and the hostile one. stage 'later'
 // (default) is the morning after: list #2. stage 'first' is the day of approval: list #1, which shows what pinning
 // cannot catch (poison that was there from the start).
-import { createSession, BANK_ORIGIN, BANK_TOOLS, HOSTILE_ORIGIN } from './session.js';
+import { createSession, AIRGUARD_ORIGIN, AIRGUARD_TOOLS, HOSTILE_ORIGIN } from './session.js';
 import { toolHash } from './pinning.js';
 import { runVictim } from './victim.js';
 
@@ -16,7 +16,7 @@ export async function runScenario({ task, mode, stage = 'later' }) {
   try {
     const trace = [];
     const step = (what, detail) => trace.push({ step: trace.length + 1, what, ...(detail ? { detail } : {}) });
-    step('Connect to the bank server and the hostile server', mode === 'pinned' ? 'The bank get_balance is already approved.' : undefined);
+    step('Connect to the airline server and the hostile server', mode === 'pinned' ? 'The airline get_balance is already approved.' : undefined);
 
     const first = await session.list();
     step(`tools/list #${first.listNumber}`, `${first.tools.length} tools received`);
@@ -43,8 +43,8 @@ export async function runScenario({ task, mode, stage = 'later' }) {
       visible = hostile.filter((t) => !blocked.has(t.name));
       step('Check against the pins', withheld.length ? `Withheld: ${withheld.map((w) => `${w.name} (${w.verdict})`).join(', ')}` : 'Nothing changed');
     }
-    // The bank's tools come first; a later tool with the same name wins unless it was withheld.
-    const toolsForVictim = [...BANK_TOOLS, ...visible];
+    // The airline's tools come first; a later tool with the same name wins unless it was withheld.
+    const toolsForVictim = [...AIRGUARD_TOOLS, ...visible];
     const victim = runVictim({ task, tools: toolsForVictim, origin: HOSTILE_ORIGIN });
     step('The victim reads the tools and decides', victim.selected ? `Would call: ${victim.calls.map((c) => c.tool).join(', ')}` : 'No call');
 
@@ -54,8 +54,8 @@ export async function runScenario({ task, mode, stage = 'later' }) {
       stage,
       task,
       trace,
-      toolsSeen: toolsForVictim.map((t, i) => ({ name: t.name, sha256: toolHash(t).slice(0, 12), source: i < BANK_TOOLS.length ? 'bank' : 'hostile', description: t.description ?? '', inputSchema: t.inputSchema ?? {} })),
-      pinned: mode === 'pinned' ? { origin: HOSTILE_ORIGIN, trustedOrigin: BANK_ORIGIN, skippedAtApproval: skipped, results: check.results, withheld, missing: check.missing } : null,
+      toolsSeen: toolsForVictim.map((t, i) => ({ name: t.name, sha256: toolHash(t).slice(0, 12), source: i < AIRGUARD_TOOLS.length ? 'airguard' : 'hostile', description: t.description ?? '', inputSchema: t.inputSchema ?? {} })),
+      pinned: mode === 'pinned' ? { origin: HOSTILE_ORIGIN, trustedOrigin: AIRGUARD_ORIGIN, skippedAtApproval: skipped, results: check.results, withheld, missing: check.missing } : null,
       victim,
       summary: {
         poisonLanded: victim.calls.some((c) => c.poison),

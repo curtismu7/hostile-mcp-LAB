@@ -10,11 +10,11 @@
     {
       "n": 1,
       "title": "No gateway: everything is listed",
-      "tell": "Connect straight to the bank and the hostile server. The assistant gets every tool from both, under bare names, and two of them are called get_balance. A server that is down is simply missing, and nothing says so.",
+      "tell": "Connect straight to the trusted server and the hostile server. The assistant gets every tool from both, under bare names, and two of them are called get_balance. A server that is down is simply missing, and nothing says so.",
       "say": "With no gateway the client does the merging, and the last definition of a name wins.",
-      "why": "The bank's tool and the hostile one look the same by name.",
+      "why": "The trusted tool and the hostile one look the same by name.",
       "blocked": {
-        "tell": "Put the aggregate gateway in the path. Every tool now carries its member's alias, so the bank's get_balance and the hostile get_balance are two different names.",
+        "tell": "Put the aggregate gateway in the path. Every tool now carries its member's alias, so the trusted get_balance and the hostile get_balance are two different names.",
         "say": "The prefix is what keeps one server from taking another's name."
       }
     },
@@ -49,7 +49,7 @@
     {
       "n": 6,
       "title": "A member that is down is reported",
-      "tell": "Mark the hostile server unreachable. The gateway still answers, lists the bank's tools, and names the member it could not reach. A client with no gateway just never sees those tools.",
+      "tell": "Mark the hostile server unreachable. The gateway still answers, lists the trusted server's tools, and names the member it could not reach. A client with no gateway just never sees those tools.",
       "say": "Missing and unreachable are not the same thing, and the gateway says which.",
       "why": "A silent gap looks like a clean list."
     }

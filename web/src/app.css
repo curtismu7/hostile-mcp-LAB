@@ -130,7 +130,7 @@ th, td { padding: 0.5rem; border-bottom: 1px solid var(--border); text-align: le
 .wire__clients { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; font-size: 0.9rem; }
 @media (max-width: 600px) { .wire__clients { grid-template-columns: 1fr; } }
 
-/* Gateway page and the release-claim banner. Tokens only: no colour literals here. */
+/* Gateway page and claim tags. Tokens only: no colour literals here. */
 .claim-tags { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-left: 0.25rem; }
 .claim-tag { display: inline-block; padding: 0.05rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .gw__controls { margin-bottom: 1rem; }

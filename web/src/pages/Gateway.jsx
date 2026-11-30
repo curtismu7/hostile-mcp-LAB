@@ -10,7 +10,7 @@ import WHY from "../data/whyItMatters.json";
 // Entitlement-aware discovery and the aggregate policy cap, shown against the hostile server. The simulation runs in the
 // server process (POST /api/gateway/run); this page edits the policy, shows the two listings side by side and walks the
 // diagram. Every Ping product claim here is a release claim (2026-11-02), UNVERIFIED on our tenant, and there is no live path.
-const MEMBERS = ["bank", "hostile"];
+const MEMBERS = ["airguard", "hostile"];
 const STAGES = [["first", "Day one: the first list"], ["later", "The morning after: the next list"]];
 const split = (t) => t.split(/[\s,]+/).filter(Boolean);
 const told = (code) => code.replace(/_/g, " ");
@@ -19,7 +19,7 @@ const REASON = { "not-entitled": "not entitled", "over-cap": "over the cap", "no
 export const initialEditor = (cfg, caller = "analyst") => ({
   caller, stage: "later", task: 2,
   aliases: { ...cfg.defaults.aliases },
-  filterText: { bank: "", hostile: "" },
+  filterText: { airguard: "", hostile: "" },
   reachable: { ...cfg.defaults.reachable },
   entitled: [...cfg.callers[caller].entitled],
   capOn: true,
