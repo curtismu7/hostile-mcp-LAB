@@ -43,14 +43,15 @@ try {
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== new URL(base).origin && !/^(data|blob):/.test(r.url())) external.push(r.url()); });
 
   // The Real-or-mock modal: shown on a fresh load (MOCK, the hostile-on-purpose line), closed by "Got it", and not back after a reload in the
-  // same session. Every step after this one runs with it dismissed. The old hostile-server banner is gone; the release-claim banner stays.
+  // same session. Every step after this one runs with it dismissed. The old hostile-server banner and the release-claim banner are both gone.
   await go('gallery');
   await page.getByTestId('mode-modal').waitFor();
   check((await page.getByTestId('mode-modal').getAttribute('data-mode')) === 'mock', 'the modal opens on MOCK');
   check((await page.getByTestId('mode-modal').innerText()).toLowerCase().includes('hostile'), 'the modal says the server is hostile on purpose');
   await page.getByTestId('mode-modal-ok').click();
   await page.reload();
-  await page.getByTestId('claim-banner').waitFor();
+  await page.getByTestId('mode-badge').waitFor();
+  check((await page.getByTestId('claim-banner').count()) === 0, 'no persistent claim banner');
   check((await page.getByTestId('mode-modal').count()) === 0, 'no modal after a reload in the same session');
   check((await page.getByTestId('banner').count()) === 0, 'no hostile-server banner');
 
@@ -138,10 +139,11 @@ try {
   await page.getByRole('button', { name: 'Reset' }).last().click();
   await shot('5-diagram');
 
-  // Gateway tab: the claim banner, the demo audit pane, and a real drag that Reset undoes (jsdom cannot drag).
+  // Gateway tab: the claims card, the demo audit pane, and a real drag that Reset undoes (jsdom cannot drag).
   await go('gateway');
   await page.getByRole('button', { name: 'Simulate' }).last().and(page.locator(':enabled')).waitFor({ timeout: 20000 });
-  check((await page.getByTestId('claim-banner').innerText()).includes('UNVERIFIED on our tenant'), 'gateway tab carries the release-claim banner');
+  check((await page.getByTestId('claim-banner').count()) === 0, 'gateway tab has no persistent claim banner');
+  check((await page.getByTestId('gw-claims').count()) === 1, 'gateway tab carries the claim tags card');
   check((await page.getByTestId('gw-audit').innerText()).includes('Demo audit pane'), 'gateway tab labels the hidden list as a demo audit pane');
   const gwBox = async () => { const b = await page.locator('.react-flow__node[data-id="gw"]').boundingBox(); return { x: b.x, y: b.y }; };
   await page.locator('.gw__diagram').scrollIntoViewIfNeeded();

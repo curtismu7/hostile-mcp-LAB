@@ -24,33 +24,38 @@ test("the mode modal carries the hostile-on-purpose line over every page, and th
   }
 });
 
-test("page order: the shell bar first, then main with the release-claim banner as its first child (the mode modal sits beside main)", async () => {
+test("page order: the shell bar first, then main (no banner inside it; the mode modal sits beside main)", async () => {
   render(<App />);
   await screen.findByTestId("mode-modal");
   const bar = document.querySelector("header.shell-bar");
   const main = document.querySelector("main#main");
   expect(bar).not.toBeNull();
   expect(bar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(main.firstElementChild).toBe(screen.getByTestId("claim-banner"));
+  expect(screen.queryByTestId("claim-banner")).toBeNull();
+  expect(main.querySelector(".claim-banner")).toBeNull();
   expect(main.contains(screen.getByTestId("mode-modal"))).toBe(false);
   expect(within(bar).getByRole("navigation", { name: "Pages" })).toHaveClass("shell-nav");
   expect(within(bar).getByTestId("top-menu")).toHaveClass("shell-right");
   expect(within(bar).getByTestId("mode-badge")).toHaveTextContent("Mock");
 });
 
-test("the release-claim banner is on every page, and stays in presenter mode", async () => {
+test("no persistent claim banner on any page, in presenter mode too: no 'no live mode' line while a Real mode exists, the modal alone announces the mode", async () => {
   render(<App />);
-  const claim = /Ping release claim \(2026-11-02\), UNVERIFIED on our tenant/;
   const check = () => {
-    expect(screen.getByTestId("claim-banner")).toHaveTextContent(claim);
-    expect(screen.getByTestId("claim-banner")).toHaveTextContent(/no live mode/);
-    expect(screen.getByTestId("claim-banner")).not.toHaveAttribute("data-admin-only");
+    expect(screen.queryByTestId("claim-banner")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/no live mode|runs offline only|no live version/i);
   };
   for (const [, label] of PAGES) { await userEvent.click(screen.getByRole("link", { name: label })); check(); }
   await userEvent.click(screen.getByTestId("presenter"));
-  expect(document.documentElement.dataset.present).toBe("1");
   for (const [, label] of PAGES) { await userEvent.click(screen.getByRole("link", { name: label })); check(); }
-  expect(PAGES.map(([id]) => id)).toContain("gateway");
+});
+
+test("when Real is unavailable the Real option says what Real needs (HMG_GW_* configured), not that the app has no live version", async () => {
+  render(<App />);
+  await screen.findByTestId("mode-modal");
+  const real = Array.from(document.querySelectorAll("[title]")).map((e) => e.getAttribute("title")).find((t) => /^Real is not available/.test(t));
+  expect(real).toMatch(/HMG_GW_URL/);
+  expect(real).not.toMatch(/no live version|no outbound call|Mock is the whole demo/);
 });
 
 test("a skip link is the first tab stop, then the nav in order, then the toolbar; activating it focuses the main region", async () => {
@@ -90,14 +95,14 @@ test("the hosted build says Hosted, simulated in the Mock modal; the local build
   expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/Hosted, simulated/);
 });
 
-test("Got it closes the modal for the session and a remount does not bring it back; the release-claim banner stays", async () => {
+test("Got it closes the modal for the session and a remount does not bring it back", async () => {
   const { unmount } = render(<App />);
   fireEvent.click(await screen.findByTestId("mode-modal-ok"));
   expect(screen.queryByTestId("mode-modal")).toBeNull();
-  expect(screen.getByTestId("claim-banner")).toBeInTheDocument();
   unmount();
   render(<App />);
-  await screen.findByTestId("claim-banner");
+  await screen.findByTestId("mode-badge");
+  await new Promise((r) => setTimeout(r, 50)); // let /api/info answer: the modal would open now if it were going to
   expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
 
@@ -110,7 +115,7 @@ test("a server that says Real shows REAL (held /api/info: MOCK first), even afte
   const inner = mockFetch({ "GET /api/catalog": catalog, "GET /api/info": { source: "real", realAvailable: true } });
   vi.stubGlobal("fetch", vi.fn(async (url, init = {}) => { if (url === "/api/info") await held; return inner(url, init); }));
   render(<App />);
-  await screen.findByTestId("claim-banner");
+  await screen.findByTestId("mode-badge");
   expect(screen.queryByTestId("mode-modal")).toBeNull(); // MOCK was dismissed
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
@@ -120,7 +125,7 @@ test("a server that says Real shows REAL (held /api/info: MOCK first), even afte
 test("no modal while the mode is unknown: a failed /api/info shows none", async () => {
   vi.stubGlobal("fetch", vi.fn(mockFetch({ "GET /api/catalog": catalog })));
   render(<App />);
-  await screen.findByTestId("claim-banner");
+  await screen.findByTestId("mode-badge");
   await new Promise((r) => setTimeout(r, 50));
   expect(screen.queryByTestId("mode-modal")).toBeNull();
 });

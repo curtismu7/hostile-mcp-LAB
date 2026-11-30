@@ -10,7 +10,7 @@ describe("Mock/Real toggle (rule 19)", () => {
     render(<ModeToggle info={{ mode: "local", hosted: false, source: "mock", realAvailable: false }} onSelect={() => {}} />);
     expect(screen.getByTestId("mode-mock")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByTestId("mode-real")).toBeDisabled();
-    expect(screen.getByTestId("mode-real")).toHaveAttribute("title", expect.stringMatching(/no live version/));
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("title", expect.stringMatching(/HMG_GW_/));
   });
 
   it("hosted: Real is disabled saying the hosted build is Mock only", () => {

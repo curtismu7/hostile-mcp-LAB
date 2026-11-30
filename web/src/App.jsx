@@ -82,7 +82,7 @@ export default function App() {
           {PAGES.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={id === page ? "page" : undefined}>{label}</a>)}
         </nav>
         <TopMenu
-          mode={{ value: info?.source === "real" ? "real" : "mock", onChange: selectMode, realAvailable: info ? info.realAvailable === true : false, realHint: "Real is not available: this app has no live version (no outbound call of any kind, no tenant). Mock is the whole demo." }}
+          mode={{ value: info?.source === "real" ? "real" : "mock", onChange: selectMode, realAvailable: info ? info.realAvailable === true : false, realHint: "Real is not available: it needs the Privilege gateway settings (HMG_GW_URL, HMG_GW_APPS and at least one HMG_GW_KEY_<NAME>) configured. Mock keeps working." }}
           theme={{ value: theme === "system" ? "auto" : theme, onChange: (t) => setThemeValue(t === "auto" ? "system" : t) }}
           present={{ active: present, onToggle: togglePresent, label: "Present" }}
           talkTrack={{ active: present, onToggle: togglePresent }}
@@ -95,10 +95,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page" id="main" tabIndex={-1}>
-        <div className="claim-banner" role="note" data-testid="claim-banner">
-          <strong>Ping release claim (2026-11-02), UNVERIFIED on our tenant.</strong> Entitlement-aware discovery and the aggregate policy cap are simulated in this process. This app runs offline only: there is no live mode, and no live path until the release is on our tenant.
-        </div>
-
         {info?.source === "real" && <PrivilegeCheck />}
         <Page present={present} theme={theme} source={info?.source === "real" ? "real" : "mock"} />
         {notice && <p className="muted small" role="status" data-testid="notice">{notice}</p>}

@@ -1,6 +1,6 @@
 # Gateway: entitlement-aware discovery and the aggregate policy cap
 
-**Ping release claim (2026-11-02), partially verified on our tenant (measured 2026-11-05, gateway v1.261102).** The gateway build now carries the release: the OBO exchange leg is measured working on our tenant (gateway log: `[mcpgw] obo exchange ok … (expires in 3600s)` on a test app with `AuthMode: obo`; see `AI-DEMO2-internal/privilege/OBO-REDEEM-VERIFICATION-2026-11-05.md`), and the `ToolFilter` field from the claim is present in the current console swagger (`modelMcpAggregateMember.ToolFilter`) with a live aggregate app (`aggregate-limited`) configured with per-member filters. Still UNVERIFIED at runtime: the per-call member-hop check, the aggregate policy cap (no swagger field has appeared), and the redeemed ID-JAG leg. This app runs offline only: there is no Mock/Live toggle and no live path; the Gateway tab is an in-process simulation.
+**Ping release claim (2026-11-02), partially verified on our tenant (measured 2026-11-05, gateway v1.261102).** The gateway build now carries the release: the OBO exchange leg is measured working on our tenant (gateway log: `[mcpgw] obo exchange ok … (expires in 3600s)` on a test app with `AuthMode: obo`; see `AI-DEMO2-internal/privilege/OBO-REDEEM-VERIFICATION-2026-11-05.md`), and the `ToolFilter` field from the claim is present in the current console swagger (`modelMcpAggregateMember.ToolFilter`) with a live aggregate app (`aggregate-limited`) configured with per-member filters. Still UNVERIFIED at runtime: the per-call member-hop check, the aggregate policy cap (no swagger field has appeared), and the redeemed ID-JAG leg. The Gateway tab is an in-process simulation with no live path (the only live call in the app is the separate Privilege gateway card, Real only).
 
 ## What it shows
 
@@ -11,7 +11,7 @@ The hostile server seen two ways, with the same caller and the same task:
 
 ## Talk track
 
-Story S36 ("One listing, checked twice", ID provisional) is on the Gateway tab with the Allowed/Blocked switch. The Challenge, Technical and Business lines for slides 36 and 37 are on the tab and in [gateway-why-it-matters.md](gateway-why-it-matters.md), labelled as Ping claims. Present mode keeps the banner.
+Story S36 ("One listing, checked twice", ID provisional) is on the Gateway tab with the Allowed/Blocked switch. The Challenge, Technical and Business lines for slides 36 and 37 are on the tab and in [gateway-why-it-matters.md](gateway-why-it-matters.md), labelled as Ping claims. Present mode keeps the tags.
 
 ## Demo audit pane
 
