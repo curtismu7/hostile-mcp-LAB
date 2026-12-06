@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import StoryPanel from "./StoryPanel.jsx";
+import { AIRLINE, findRetiredNames } from "../brand/airlineBrand.js";
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -16,18 +17,19 @@ test("the Allowed/Blocked switch changes the wording of a step that has a blocke
   expect(screen.getByText(/Proof:/).parentElement).toHaveTextContent(/reported as changed, withheld/);
 });
 
-test("a fresh run shows AirGuard Airlines, the default story", () => {
+test("a fresh run shows the shared airline as the default story", () => {
   render(<StoryPanel mode="rugpull" />);
-  expect(screen.getByText(/Story S05 · AirGuard Airlines/)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`Story S05 · ${AIRLINE.name}`))).toBeInTheDocument();
   expect(screen.getByLabelText("Vertical")).toHaveValue("airlines");
-  expect(screen.getByText(/that AirGuard Airlines approved last week/)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`that ${AIRLINE.name} approved last week`))).toBeInTheDocument();
   expect(screen.getByText(/Emma uses an assistant/)).toBeInTheDocument();
+  expect(findRetiredNames(document.body.textContent)).toEqual([]);
 });
 
-test("a saved vertical that no longer exists falls back to AirGuard Airlines, and a saved generic or banking choice still works", async () => {
+test("a saved vertical that no longer exists falls back to the shared airline, and a saved generic or banking choice still works", async () => {
   localStorage.setItem("hostile.story.vertical", "retail-v0");
   render(<StoryPanel mode="rugpull" />);
-  expect(screen.getByText(/Story S05 · AirGuard Airlines/)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`Story S05 · ${AIRLINE.name}`))).toBeInTheDocument();
   cleanup();
   localStorage.setItem("hostile.story.vertical", "generic");
   render(<StoryPanel mode="rugpull" />);
@@ -40,7 +42,7 @@ test("a saved vertical that no longer exists falls back to AirGuard Airlines, an
 
 test("the vertical re-skins the story and is remembered", async () => {
   render(<StoryPanel mode="rugpull" />);
-  expect(screen.getByText(/Story S05 · AirGuard Airlines/)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`Story S05 · ${AIRLINE.name}`))).toBeInTheDocument();
   await userEvent.selectOptions(screen.getByLabelText("Vertical"), "banking");
   expect(screen.getByText(/Story S05 · Super Banking/)).toBeInTheDocument();
   expect(screen.getByText(/that the bank approved last week/)).toBeInTheDocument();

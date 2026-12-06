@@ -119,7 +119,7 @@ for (const [id, find, replace, mustFail] of SCENARIO) {
   test(`scenario mutant ${id} is caught by ${mustFail.join(' or ')}`, async () => {
     const source = read('gateway-scenario.js');
     assert.equal(source.split(find).length - 1, 1, 'the text to mutate occurs exactly once');
-    const mutated = id === 'mutable-defaults' ? `const DEFAULT_ALIASES_SHARED = { airguard: 'airguard', hostile: 'hostile' };\n${source.replace(find, () => replace)}` : source.replace(find, () => replace);
+    const mutated = id === 'mutable-defaults' ? `const DEFAULT_ALIASES_SHARED = { airguard: 'pingair', hostile: 'hostile' };\n${source.replace(find, () => replace)}` : source.replace(find, () => replace);
     const failed = await failures(SCENARIO_CHECKS, await load('gateway-scenario.js', mutated, id));
     assert.ok(failed.length > 0, `mutant ${id} survived`);
     assert.ok(mustFail.some((m) => failed.includes(m)), `${id} was caught by ${failed.join(', ')}, not by ${mustFail.join(' or ')}`);

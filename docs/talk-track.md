@@ -1,6 +1,6 @@
 # Talk track
 
-The say-aloud lines for each story, as they appear in the app (StoryPanel). The default vertical is AirGuard Airlines (a fictional airline); choose another in the panel and the cast names follow it. Every story has an Allowed path and, where it exists, a Blocked path.
+The say-aloud lines for each story, as they appear in the app (StoryPanel). The default vertical is PingAir Airlines from the unchanged shared brand package (a fictional airline); choose another in the panel and the cast names follow it. Every story has an Allowed path and, where it exists, a Blocked path.
 
 ## S05 — A tool changed overnight
 

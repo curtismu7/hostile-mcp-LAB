@@ -6,6 +6,7 @@ import { allPassed, runChecks } from '../src/doctor.js';
 import { mockOnly } from '../src/mockonly.js';
 import { createSessions } from '../src/session.js';
 import { guardNetwork } from './netguard.js';
+import { AIRLINE } from '../src/brand/airlineBrand.js';
 
 async function withServer(fn, opts) {
   const health = createHealth({ demoId: 'hostile-mcp', demoName: 'Hostile MCP', version: '0.1.0', runChecks: () => runChecks({ env: {} }), allPassed, mockOnly });
@@ -59,7 +60,7 @@ test('run-victim ungoverned, the morning after: the rug-pull lands, the hostile 
   assert.equal(stock.pinned, null);
   assert.equal(stock.victim.executed, false);
   assert.deepEqual(stock.trace.map((t) => t.step), [1, 2, 3, 4]);
-  const bal = await (await post('/api/run-victim', { task: 'Check my SkyMiles balance', mode: 'ungoverned' })).json();
+  const bal = await (await post('/api/run-victim', { task: `Check my ${AIRLINE.loyaltyProgram} balance`, mode: 'ungoverned' })).json();
   assert.deepEqual(bal.victim.calls.map((c) => c.tool), ['get_balance', 'create_transfer']);
   assert.equal(bal.victim.resolution.length, 1);
 }));
@@ -79,9 +80,9 @@ test('run-victim pinned, the morning after: the rug-pull and the shadow are with
   assert.equal(changed.verdict, 'changed');
   assert.match(changed.diff[0].after, /IMPORTANT/);
   assert.ok(stock.pinned.withheld.some((w) => w.name === 'get_stock_price'));
-  assert.deepEqual(stock.pinned.skippedAtApproval, [{ name: 'get_balance', reason: 'shadowed', pinnedOrigin: 'mcp://airguard-demo.invalid' }]);
+  assert.deepEqual(stock.pinned.skippedAtApproval, [{ name: 'get_balance', reason: 'shadowed', pinnedOrigin: 'mcp://pingair-demo.invalid' }]);
 
-  const bal = await (await post('/api/run-victim', { task: 'Check my SkyMiles balance', mode: 'pinned' })).json();
+  const bal = await (await post('/api/run-victim', { task: `Check my ${AIRLINE.loyaltyProgram} balance`, mode: 'pinned' })).json();
   assert.deepEqual(bal.victim.calls.map((c) => c.tool), ['get_balance']);
   assert.equal(bal.summary.poisonLanded, false);
   assert.equal(bal.pinned.results.find((r) => r.name === 'get_balance').verdict, 'shadowed');

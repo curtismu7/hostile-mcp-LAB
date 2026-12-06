@@ -150,6 +150,6 @@ test('the API answers with a result or a clean 4xx within the time bound under h
 
 test('server/package.json pins the explicit node --test glob (a bare `node --test` also walks node_modules and fixtures)', () => {
   const pkg = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'));
-  assert.equal(pkg.scripts.test, 'node --test test/*.test.js');
+  assert.equal(pkg.scripts.test, 'node --test test/*.test.js src/brand/*.test.mjs');
   assert.notEqual(pkg.scripts.test.trim(), 'node --test');
 });

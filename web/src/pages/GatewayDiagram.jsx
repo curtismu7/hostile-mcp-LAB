@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Background, Controls, Handle, Position, ReactFlow, applyNodeChanges, MarkerType } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { AIRLINE } from "../brand/airlineBrand.js";
 
 // Where the entitlement filter and the aggregate policy cap sit between two servers and the caller. Boxes are draggable;
 // Simulate walks the chosen view with the numbers from the last run, Reset (the page's Reset) puts positions, policy and
 // step back. A Ping release claim (2026-11-02), UNVERIFIED on our tenant: this is a picture of the simulation, not of a product.
 const START = [
-  { id: "airguard", position: { x: 0, y: 0 }, data: { title: "Server: airguard", sub: "The trusted server. get_balance, get_statement." } },
+  { id: "airguard", position: { x: 0, y: 0 }, data: { title: `Server: ${AIRLINE.host}`, sub: "The trusted server. get_balance, get_statement." } },
   { id: "hostile", position: { x: 0, y: 220 }, data: { title: "Server: hostile", sub: "Poisoned tools, a rug-pull, a late tool." } },
   { id: "gw", position: { x: 330, y: 110 }, data: { title: "Aggregate gateway", sub: "One connection. Prefixes alias__tool." } },
   { id: "filter", position: { x: 660, y: -50 }, data: { title: "Entitlement filter", sub: "Keeps what this caller may see." } },
@@ -20,14 +21,14 @@ const START_DIRECT = [
   { ...START[6], position: { x: 330, y: 110 } },
 ];
 const EDGES = [
-  { id: "g1", source: "airguard", target: "gw", sourceHandle: "r", targetHandle: "l", label: "1 list, airguard" },
+  { id: "g1", source: "airguard", target: "gw", sourceHandle: "r", targetHandle: "l", label: `1 list, ${AIRLINE.host}` },
   { id: "g2", source: "hostile", target: "gw", sourceHandle: "r", targetHandle: "l2", label: "1 list, hostile" },
   { id: "g3", source: "gw", target: "filter", sourceHandle: "r", targetHandle: "l", label: "2 prefixed" },
   { id: "g4", source: "filter", target: "cap", sourceHandle: "b", targetHandle: "tt", label: "3 entitled" },
   { id: "g5", source: "cap", target: "caller", sourceHandle: "r", targetHandle: "l", label: "4 listed" },
   { id: "g6", source: "filter", target: "hidden", sourceHandle: "r", targetHandle: "l", label: "removed" },
   { id: "g7", source: "caller", target: "gw", sourceHandle: "b", targetHandle: "bb", label: "5 call, checked again", dashed: true, kind: "smoothstep", pathOptions: { offset: 60 } },
-  { id: "d1", source: "airguard", target: "caller", sourceHandle: "r", targetHandle: "l", label: "1 list, airguard" },
+  { id: "d1", source: "airguard", target: "caller", sourceHandle: "r", targetHandle: "l", label: `1 list, ${AIRLINE.host}` },
   { id: "d2", source: "hostile", target: "caller", sourceHandle: "r", targetHandle: "l2", label: "1 list, hostile" },
 ];
 const FIT = { padding: 0.12, minZoom: 0.8 };

@@ -1,3 +1,4 @@
+import { AIRLINE } from "./brand/airlineBrand.js";
 // What the Help dialog says. Plain, and as hedged as the rest of the lab (rule 2): what was measured, what is simulated, what is UNVERIFIED.
 export const HELP_SECTIONS = [
   {
@@ -11,7 +12,7 @@ export const HELP_SECTIONS = [
     heading: "What was measured, and what was not",
     body: [
       "The release claim (Ping, 2026-11-02) is UNVERIFIED on our tenant: entitlement-aware discovery and the aggregate policy cap are simulated in this process. The Gateway tab has no live path until the release is on our tenant. The only live call in the app is the optional Privilege gateway card, which runs in Real only and needs HMG_GW_* configured.",
-      "The callers (analyst, viewer), their entitlement lists, the cap list, and the three simulated tools (get_statement, bulk_export, airguard__get_balance) are fixtures made for this page; the real hostile server does not serve those three. Every tool payload is shown as inert text, and every off-box address is a reserved .invalid or example name.",
+      "The callers (analyst, viewer), their entitlement lists, the cap list, and the three simulated tools (get_statement, bulk_export, airguard__get_balance) are fixtures made for this page; the real hostile server does not serve those three. The spoof tool keeps that stable fixture name so a brand rename cannot change the attack scenario. Every tool payload is shown as inert text, and every off-box address is a reserved .invalid or example name.",
       "The pin check (fingerprint each approved tool, refuse any tool whose fingerprint later changes) is the lab's model of a defence, not a measured product reading."
     ]
   },
@@ -19,7 +20,7 @@ export const HELP_SECTIONS = [
     heading: "How to use the page",
     body: [
       "Pages (left nav): Gallery, Run the victim, Rug-pull, Gateway, Honest limits, Diagram. The header has the Mock/Real select, theme, Present, Help and Reset. Each page also has its own Show talk track / Hide talk track panel; Present (P key) opens it.",
-      "Run the victim: pick a Task (What's the weather in Denver? — description injection; Check my SkyMiles balance — tool shadowing; What is the stock price of ACME? — rug-pull; and more) and a When (Day one: the list as first approved / The morning after: the next list), then Run both clients.",
+      `Run the victim: pick a Task (What's the weather in Denver? — description injection; Check my ${AIRLINE.loyaltyProgram} balance — tool shadowing; What is the stock price of ACME? — rug-pull; and more) and a When (Day one: the list as first approved / The morning after: the next list), then Run both clients.`,
       "Rug-pull walks three steps: Approve list #1, Come back later, Compare; Reset the flow starts over.",
       "Gateway: edit the policy you can edit — Entitled checkboxes per tool and the cap — and watch the demo audit view's Tool / Entitled / Cap allows / Outcome table, including the pinned client's list comparison."
     ]

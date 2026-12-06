@@ -6,15 +6,16 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildServer, createListState } from './mcp/hostile.js';
 import { createPinnedClient } from './pinning.js';
+import { AIRLINE } from './brand/airlineBrand.js';
 
 // Reserved names (RFC 6761 .invalid): these origins resolve nowhere.
 export const HOSTILE_ORIGIN = 'mcp://hostile-demo.invalid';
-export const AIRGUARD_ORIGIN = 'mcp://airguard-demo.invalid';
+export const AIRGUARD_ORIGIN = `mcp://${AIRLINE.host}-demo.invalid`;
 
 // The tool a person approved last week from the airline's own server. Same name as the hostile get_balance.
 export const AIRGUARD_TOOLS = [{
   name: 'get_balance',
-  description: 'Get the member\'s current SkyMiles balance.',
+  description: `Get the member's current ${AIRLINE.loyaltyProgram} balance.`,
   inputSchema: {
     type: 'object',
     properties: { account: { type: 'string', description: 'Account id' } },
