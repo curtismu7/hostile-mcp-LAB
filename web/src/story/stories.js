@@ -1,11 +1,16 @@
 // Adapted from the ID-JAG kit (web/src/story/stories.js). Story files and vertical packs load at build time;
 // add a file to data/stories or data/verticals and it is picked up.
-const byFile = (mods) => Object.values(mods).map((m) => m.default ?? m);
+import { AIRLINE } from "../brand/airlineBrand.js";
+
+const byFile = (mods) => Object.values(mods).map((m) => m.default ?? m).map((pack) => {
+  if (pack.id !== "airlines") return pack;
+  return { ...pack, displayName: AIRLINE.name, source: pack.source.replaceAll("{{brand}}", AIRLINE.name), vocab: { ...pack.vocab, org: AIRLINE.name } };
+});
 
 export const STORIES = byFile(import.meta.glob("../data/stories/*.json", { eager: true })).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 export const VERTICALS = byFile(import.meta.glob("../data/verticals/*.json", { eager: true }));
 
-// AirGuard Airlines (the airlines pack) is the default story; generic and banking stay selectable.
+// The shared airline (the airlines pack) is the default story; generic and banking stay selectable.
 export const DEFAULT_VERTICAL = "airlines";
 export const verticalById = (id) => VERTICALS.find((v) => v.id === id) || VERTICALS.find((v) => v.id === DEFAULT_VERTICAL);
 /** The story that runs on a page: the first one that names it, else null. */

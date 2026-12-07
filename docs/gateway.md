@@ -28,8 +28,8 @@ A real gateway would show an administrator which tools it hid and why. The Gatew
 | ToolFilter is an allow-list, empty means no limit | lab reading (the schema gives only the type) |
 | A member must be a registered application; an unknown `AppRef` is refused | lab reading |
 | An alias has no underscore, so the first `__` ends it | lab-invented |
-| The aliases the page offers (`hostile`, `airguard`, `vendor`, `ledger`, `files`, `mail`) | lab-invented; the Alias field is a swagger name, the list of choices is ours |
-| Callers `analyst` and `viewer`, their lists, the cap list, the tools `get_statement`, `bulk_export` and `airguard__get_balance` | lab-invented fixtures (the real hostile server does not serve those three) |
+| The aliases the page offers (`hostile`, `pingair`, `vendor`, `ledger`, `files`, `mail`) | lab-invented; the Alias field is a swagger name, the list of choices is ours |
+| Callers `analyst` and `viewer`, their lists, the cap list, the tools `get_statement`, `bulk_export` and the stable spoof fixture `airguard__get_balance` | lab-invented fixtures (the real hostile server does not serve those three; the spoof name stays fixed so renaming the airline cannot change the deterministic attack scenario) |
 | Per-user upstream OAuth to members | not simulated |
 
 Identity wording: Federated Identity is a display name. The API object is still `NonHumanIdentity`. This tab shows no identity objects.

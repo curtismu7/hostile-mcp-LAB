@@ -1,15 +1,15 @@
 {
   "id": "airlines",
-  "displayName": "AirGuard Airlines",
+  "displayName": "{{brand}}",
   "tagline": "Tool metadata is untrusted input",
-  "source": "AirGuard Airlines, the fictional airline of the airline-default spec (2026-11-28); vocab written for this demo",
+  "source": "{{brand}}, the fictional airline of the airline-default spec (2026-11-28); vocab written for this demo",
   "brand": {
     "primary": "#0b6bcb",
     "headerStart": "#0a2a4a",
     "headerEnd": "#0b6bcb"
   },
   "vocab": {
-    "org": "AirGuard Airlines",
+    "org": "{{brand}}",
     "desk": "the revenue accounting team"
   },
   "cast": {

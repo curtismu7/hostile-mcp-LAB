@@ -1,3 +1,4 @@
+import { AIRLINE } from "../brand/airlineBrand.js";
 import React from "react";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -100,7 +101,7 @@ test("changing the caller changes the listing; negative control: the other calle
   await userEvent.selectOptions(screen.getByLabelText("Caller"), "viewer");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(2));
   expect(posts.at(-1).caller).toBe("viewer");
-  expect(posts.at(-1).policy.entitled).toEqual(["airguard__get_balance", "hostile__get_stock_price"]);
+  expect(posts.at(-1).policy.entitled).toEqual(["pingair__get_balance", "hostile__get_stock_price"]);
   expect(count("gw-direct-count")).toBe(15);
   await userEvent.selectOptions(screen.getByLabelText("Caller"), "analyst");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
@@ -113,10 +114,10 @@ test("each editable field changes the answer: entitlement, cap, alias, ToolFilte
   await waitFor(() => expect(count("gw-gateway-count")).toBe(3));
   await userEvent.click(box("Entitled: hostile__get_weather"));
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
-  await userEvent.click(box("Entitled: airguard__get_statement"));
+  await userEvent.click(box("Entitled: pingair__get_statement"));
   await waitFor(() => expect(count("gw-gateway-count")).toBe(3));
-  expect(posts.at(-1).policy.entitled).not.toContain("airguard__get_statement");
-  await userEvent.click(box("Entitled: airguard__get_statement"));
+  expect(posts.at(-1).policy.entitled).not.toContain("pingair__get_statement");
+  await userEvent.click(box("Entitled: pingair__get_statement"));
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
 
   await userEvent.click(screen.getByRole("checkbox", { name: /Aggregate policy cap on/ }));
@@ -133,7 +134,7 @@ test("each editable field changes the answer: entitlement, cap, alias, ToolFilte
   await userEvent.selectOptions(hostileAlias, "vendor");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(2));
   expect(screen.getByTestId("gw-ignored")).toHaveTextContent(/[1-9]\d* policy entries match no tool/);
-  expect(posts.at(-1).policy.aliases).toEqual({ airguard: "airguard", hostile: "vendor" });
+  expect(posts.at(-1).policy.aliases).toEqual({ airguard: "pingair", hostile: "vendor" });
   await userEvent.selectOptions(hostileAlias, "hostile");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
 
@@ -146,25 +147,25 @@ test("each editable field changes the answer: entitlement, cap, alias, ToolFilte
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
 
   // the airline is an editable member too: every field of it must change the answer, not be ignored
-  const airguardAlias = screen.getByLabelText("Alias for airguard");
-  await userEvent.selectOptions(airguardAlias, "ledger");
+  const pingairAlias = screen.getByLabelText("Alias for airguard");
+  await userEvent.selectOptions(pingairAlias, "ledger");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(2));
   expect(posts.at(-1).policy.aliases).toEqual({ airguard: "ledger", hostile: "hostile" });
   expect(screen.getByTestId("gw-policy")).toHaveTextContent("ledger__get_balance");
-  await userEvent.selectOptions(airguardAlias, "airguard");
+  await userEvent.selectOptions(pingairAlias, "pingair");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
 
   await userEvent.type(screen.getByLabelText("ToolFilter for airguard"), "get_balance");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(3));
   expect(posts.at(-1).policy.toolFilter.airguard).toEqual(["get_balance"]);
-  expect(within(screen.getByTestId("gw-policy")).getByText("airguard__get_statement").closest("tr")).toHaveTextContent("hidden: outside ToolFilter");
+  expect(within(screen.getByTestId("gw-policy")).getByText("pingair__get_statement").closest("tr")).toHaveTextContent("hidden: outside ToolFilter");
   await userEvent.clear(screen.getByLabelText("ToolFilter for airguard"));
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
   expect(posts.at(-1).policy.toolFilter.airguard).toBeNull();
 
   const airguardUp = within(screen.getByRole("group", { name: /Server: airguard/ })).getByRole("checkbox");
   await userEvent.click(airguardUp);
-  await waitFor(() => expect(screen.getByTestId("gw-member-airguard")).toHaveTextContent("unreachable: reported, not dropped"));
+  await waitFor(() => expect(screen.getByTestId(`gw-member-${AIRLINE.host}`)).toHaveTextContent("unreachable: reported, not dropped"));
   expect(screen.getByTestId("gw-silent")).toHaveTextContent("airguard");
   expect(count("gw-gateway-count")).toBe(2);
   expect(count("gw-direct-count")).toBe(13);
@@ -185,7 +186,7 @@ test("the Cap allows checkboxes edit the cap list that is sent, and the listing 
   const mail = box("Cap allows: hostile__send_email");
   expect(weather).toBeChecked();
   expect(mail).not.toBeChecked();
-  expect(posts.at(-1).policy.capAllow).toEqual(["airguard__get_balance", "airguard__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__search_docs"]);
+  expect(posts.at(-1).policy.capAllow).toEqual(["pingair__get_balance", "pingair__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__search_docs"]);
   // take an entitled, capped tool out of the cap: it leaves the listing, the answer says over the cap, and the request carries the edit
   await userEvent.click(weather);
   await waitFor(() => expect(count("gw-gateway-count")).toBe(3));
@@ -203,12 +204,12 @@ test("the Cap allows checkboxes edit the cap list that is sent, and the listing 
   expect(posts.at(-1).policy.capAllow).toContain("hostile__send_email");
   expect(posts.at(-1).policy.capAllow).toHaveLength(6);
   // the airline's rows are editable too
-  await userEvent.click(box("Cap allows: airguard__get_statement"));
+  await userEvent.click(box("Cap allows: pingair__get_statement"));
   await waitFor(() => expect(count("gw-gateway-count")).toBe(4));
-  expect(posts.at(-1).policy.capAllow).not.toContain("airguard__get_statement");
-  await userEvent.click(box("Cap allows: airguard__get_statement"));
+  expect(posts.at(-1).policy.capAllow).not.toContain("pingair__get_statement");
+  await userEvent.click(box("Cap allows: pingair__get_statement"));
   await waitFor(() => expect(count("gw-gateway-count")).toBe(5));
-  expect(posts.at(-1).policy.capAllow).toContain("airguard__get_statement");
+  expect(posts.at(-1).policy.capAllow).toContain("pingair__get_statement");
   // the cap list is only editable while the cap is on, and off sends no cap at all
   await userEvent.click(screen.getByRole("checkbox", { name: /Aggregate policy cap on/ }));
   await waitFor(() => expect(posts.at(-1).policy.capAllow).toBeNull());
@@ -221,7 +222,7 @@ test("the Cap allows checkboxes edit the cap list that is sent, and the listing 
 test("the task selects what the victim does, on both sides", async () => {
   render(<Gateway />);
   await ready();
-  expect(screen.getByTestId("gw-gateway-victim")).toHaveTextContent("airguard__get_balance");
+  expect(screen.getByTestId("gw-gateway-victim")).toHaveTextContent("pingair__get_balance");
   await userEvent.selectOptions(screen.getByLabelText("Task"), "What is the stock price of ACME?");
   await waitFor(() => expect(screen.getByTestId("gw-gateway-victim")).toHaveTextContent("hostile__get_stock_price"));
   expect(posts.at(-1).task).toBe("What is the stock price of ACME?");
@@ -234,14 +235,14 @@ test("an alias is a select over the fixed list: no free text, no invalid state i
   for (const who of ["airguard", "hostile"]) {
     const sel = screen.getByLabelText(`Alias for ${who}`);
     expect(sel.tagName).toBe("SELECT");
-    expect(within(sel).getAllByRole("option").map((o) => o.value)).toEqual(["hostile", "airguard", "vendor", "ledger", "files", "mail"]);
+    expect(within(sel).getAllByRole("option").map((o) => o.value)).toEqual(["hostile", "pingair", "vendor", "ledger", "files", "mail"]);
   }
   // the other member's alias cannot be picked, so two members never share one
   const airguardSel = screen.getByLabelText("Alias for airguard");
   expect(within(airguardSel).getByRole("option", { name: "hostile" })).toBeDisabled();
   expect(within(airguardSel).getByRole("option", { name: "vendor" })).toBeEnabled();
   await userEvent.selectOptions(airguardSel, "hostile");
-  expect(airguardSel).toHaveValue("airguard");
+  expect(airguardSel).toHaveValue(AIRLINE.host);
   for (const alias of ["vendor", "files", "mail", "ledger"]) {
     await userEvent.selectOptions(airguardSel, alias);
     await waitFor(() => expect(screen.getByLabelText("Alias for hostile")).toHaveValue("hostile"));
@@ -249,12 +250,12 @@ test("an alias is a select over the fixed list: no free text, no invalid state i
   await waitFor(() => expect(posts.at(-1).policy.aliases.airguard).toBe("ledger"));
   // the aliases chosen on one member are disabled on the other, both ways
   expect(within(screen.getByLabelText("Alias for hostile")).getByRole("option", { name: "ledger" })).toBeDisabled();
-  expect(within(airguardSel).getByRole("option", { name: "airguard" })).toBeEnabled();
+  expect(within(airguardSel).getByRole("option", { name: AIRLINE.host })).toBeEnabled();
   await waitFor(() => expect(screen.getByTestId("gw-state")).toHaveTextContent("Up to date"));
   expect(screen.queryByTestId("gw-error")).toBeNull();
   expect(statuses.length).toBeGreaterThan(0);
   expect(statuses.every((s) => s === 200)).toBe(true);
-  expect(posts.every((p) => ["hostile", "airguard", "vendor", "ledger", "files", "mail"].includes(p.policy.aliases.airguard) && ["hostile", "airguard", "vendor", "ledger", "files", "mail"].includes(p.policy.aliases.hostile))).toBe(true);
+  expect(posts.every((p) => ["hostile", "pingair", "vendor", "ledger", "files", "mail"].includes(p.policy.aliases.airguard) && ["hostile", "pingair", "vendor", "ledger", "files", "mail"].includes(p.policy.aliases.hostile))).toBe(true);
   expect(new Set(posts.map((p) => `${p.policy.aliases.airguard}/${p.policy.aliases.hostile}`)).has("hostile/hostile")).toBe(false);
 });
 
@@ -275,7 +276,7 @@ test("Reset puts the policy, the list, the caller and the walk back", async () =
   render(<Gateway />);
   await ready();
   await userEvent.selectOptions(screen.getByLabelText("Caller"), "viewer");
-  await userEvent.click(box("Entitled: airguard__get_balance"));
+  await userEvent.click(box("Entitled: pingair__get_balance"));
   await userEvent.selectOptions(screen.getByLabelText("When"), "first");
   await waitFor(() => expect(count("gw-gateway-count")).toBe(1));
   await userEvent.selectOptions(screen.getByLabelText("Alias for airguard"), "mail");
@@ -286,7 +287,7 @@ test("Reset puts the policy, the list, the caller and the walk back", async () =
   expect(screen.getByLabelText("When")).toHaveValue("later");
   expect(count("gw-direct-count")).toBe(15);
   expect(screen.getByLabelText("Alias for hostile")).toHaveValue("hostile");
-  expect(screen.getByLabelText("Alias for airguard")).toHaveValue("airguard");
+  expect(screen.getByLabelText("Alias for airguard")).toHaveValue(AIRLINE.host);
   expect(screen.getByTestId("gw-caption")).toHaveTextContent("Press Simulate");
 });
 
@@ -304,7 +305,7 @@ test("Reset restores every editable field: ToolFilter text, Reachable, the cap l
   await userEvent.click(airguardGroup().getByRole("checkbox"));
   await userEvent.click(hostileGroup().getByRole("checkbox"));
   await userEvent.click(box("Cap allows: hostile__send_email"));
-  await userEvent.click(box("Cap allows: airguard__get_statement"));
+  await userEvent.click(box("Cap allows: pingair__get_statement"));
   await userEvent.click(box("Entitled: hostile__send_email"));
   await userEvent.selectOptions(screen.getByLabelText("Task"), "What is the stock price of ACME?");
   await userEvent.click(screen.getByRole("checkbox", { name: /Aggregate policy cap on/ }));
@@ -316,7 +317,7 @@ test("Reset restores every editable field: ToolFilter text, Reachable, the cap l
   expect(edited.task).toBe("What is the stock price of ACME?");
   expect(screen.getByLabelText("Task")).toHaveValue("3");
   expect(airguardGroup().getByRole("checkbox")).not.toBeChecked();
-  expect(box("Cap allows: airguard__get_statement")).toBeDisabled();
+  expect(box("Cap allows: pingair__get_statement")).toBeDisabled();
 
   await userEvent.click(screen.getByRole("button", { name: "Reset" }));
   await waitFor(() => expect(posts.at(-1)).toEqual(baseline));
@@ -329,7 +330,7 @@ test("Reset restores every editable field: ToolFilter text, Reachable, the cap l
   expect(hostileGroup().getByRole("checkbox")).toBeChecked();
   expect(screen.getByRole("checkbox", { name: /Aggregate policy cap on/ })).toBeChecked();
   expect(screen.getByLabelText("Task")).toHaveValue("2");
-  for (const name of ["airguard__get_balance", "airguard__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__search_docs"]) {
+  for (const name of ["pingair__get_balance", "pingair__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__search_docs"]) {
     expect(box(`Cap allows: ${name}`)).toBeChecked();
     expect(box(`Cap allows: ${name}`)).toBeEnabled();
   }
@@ -339,9 +340,9 @@ test("Reset restores every editable field: ToolFilter text, Reachable, the cap l
   // and what was sent: the default request, field for field
   expect(posts.at(-1).policy.toolFilter).toEqual({ airguard: null, hostile: null });
   expect(posts.at(-1).policy.reachable).toEqual({ airguard: true, hostile: true });
-  expect(posts.at(-1).policy.capAllow).toEqual(["airguard__get_balance", "airguard__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__search_docs"]);
-  expect(posts.at(-1).policy.entitled).toEqual(["airguard__get_balance", "airguard__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__send_email"]);
-  expect(screen.getByTestId("gw-member-airguard")).toHaveTextContent("reachable");
+  expect(posts.at(-1).policy.capAllow).toEqual(["pingair__get_balance", "pingair__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__search_docs"]);
+  expect(posts.at(-1).policy.entitled).toEqual(["pingair__get_balance", "pingair__get_statement", "hostile__get_weather", "hostile__get_stock_price", "hostile__send_email"]);
+  expect(screen.getByTestId(`gw-member-${AIRLINE.host}`)).toHaveTextContent("reachable");
   expect(screen.getByTestId("gw-member-hostile")).toHaveTextContent("reachable");
   expect(screen.queryByTestId("gw-silent")).toBeNull();
 });

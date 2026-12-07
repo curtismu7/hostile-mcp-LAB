@@ -1,5 +1,6 @@
 // The gateway simulation over HTTP, under the network guard. Every Ping product claim behind it is a release claim
 // (2026-11-02), UNVERIFIED on our tenant; there is no live path, so zero outbound attempts is the whole network story.
+import { AIRLINE } from '../src/brand/airlineBrand.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,8 +34,8 @@ test('GET /api/gateway/config says what is claimed, what is invented and that th
   assert.equal(c.members[0].tools.length, 2);
   assert.equal(c.members[1].tools.length, 13);
   assert.deepEqual(c.defaults.capAllow.length, 5);
-  assert.deepEqual(c.aliasPresets, ['hostile', 'airguard', 'vendor', 'ledger', 'files', 'mail']);
-  assert.deepEqual(c.defaults.aliases, { airguard: 'airguard', hostile: 'hostile' });
+  assert.deepEqual(c.aliasPresets, ['hostile', 'pingair', 'vendor', 'ledger', 'files', 'mail']);
+  assert.deepEqual(c.defaults.aliases, { airguard: 'pingair', hostile: 'hostile' });
   assert.match(c.tags.swagger, /console swagger name, 2026-10-31, schema only/);
 }));
 
@@ -50,13 +51,13 @@ test('POST /api/gateway/run: real counts, side by side, for both callers and bot
 
 test('edited policy goes through the API: alias, entitlement, cap, filter and reachability each change the answer', () => withServer(async ({ post }) => {
   const run = async (policy) => (await (await post('/api/gateway/run', { policy })).json()).gateway;
-  assert.equal((await run({ entitled: ['airguard__get_balance'] })).count, 1);
+  assert.equal((await run({ entitled: ['pingair__get_balance'] })).count, 1);
   assert.equal((await run({ capAllow: null })).count, 5);
   assert.equal((await run({ toolFilter: { hostile: ['get_weather'] } })).count, 3);
   assert.deepEqual((await run({ reachable: { hostile: false } })).unreachable, ['hostile']);
   assert.equal((await run({ aliases: { hostile: 'vendor' } })).count, 2);
   const airguardDown = await run({ reachable: { airguard: false } });
-  assert.deepEqual([airguardDown.unreachable, airguardDown.count], [['airguard'], 2]);
+  assert.deepEqual([airguardDown.unreachable, airguardDown.count], [[AIRLINE.host], 2]);
   assert.equal((await run({ aliases: { airguard: 'ledger' }, entitled: ['ledger__get_balance'], capAllow: null })).count, 1);
 }));
 
@@ -87,7 +88,7 @@ test('a typed value never reaches a response field, the server log or an error',
   console.error = (...a) => lines.push(a.join(' ')); console.log = (...a) => lines.push(a.join(' ')); console.warn = (...a) => lines.push(a.join(' '));
   try {
     await withServer(async ({ post }) => {
-      const ok = await (await post('/api/gateway/run', { policy: { entitled: [`airguard__${SECRET}`, 'airguard__get_balance'], capAllow: [`airguard__${SECRET}`, 'airguard__get_balance'] } })).text();
+      const ok = await (await post('/api/gateway/run', { policy: { entitled: [`airguard__${SECRET}`, 'pingair__get_balance'], capAllow: [`airguard__${SECRET}`, 'pingair__get_balance'] } })).text();
       assert.ok(!ok.includes(SECRET));
       assert.equal(JSON.parse(ok).policy.ignoredEntries, 2);
       // a typed ToolFilter entry is not echoed either, in any field of the response
@@ -115,7 +116,7 @@ test('token-shaped strings in the old alias position and in every other field ne
   for (const leak of leaks) {
     const bodies = [
       { policy: { aliases: { airguard: leak } } }, { policy: { aliases: { hostile: leak } } }, { policy: { aliases: { [leak]: 'airguard' } } }, { policy: { aliases: { airguard: [leak] } } },
-      { policy: { toolFilter: { airguard: [leak], hostile: [leak, 'get_weather'] } } }, { policy: { entitled: [leak, `hostile__${leak}`, 'airguard__get_balance'], capAllow: [leak] } },
+      { policy: { toolFilter: { airguard: [leak], hostile: [leak, 'get_weather'] } } }, { policy: { entitled: [leak, `hostile__${leak}`, 'pingair__get_balance'], capAllow: [leak] } },
       { policy: { reachable: { airguard: leak } } }, { policy: { [leak]: 1 } }, { [leak]: 1 }, { stage: leak }, { caller: leak }, { task: leak },
     ];
     for (const b of bodies) {

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { DEFAULT_VERTICAL, STORIES, VERTICALS, storyForMode, verticalById } from "./stories.js";
 import { fillAll, tokensIn } from "./fill.js";
 import { validateStory, validateVertical } from "./storySchema.js";
+import { AIRLINE, findRetiredNames } from "../brand/airlineBrand.js";
 
 test("all three stories and all three packs are valid", () => {
   expect(STORIES.map((s) => s.id)).toEqual(["S05", "S14", "S36"]);
@@ -34,9 +35,9 @@ test("a story with a missing token or bad shape is reported", () => {
   expect(JSON.stringify(fillAll({ a: "{{nobody}}" }, VERTICALS[0]))).toContain("missing: nobody");
 });
 
-test("AirGuard Airlines (airlines) is the default pack, and an unknown id falls back to it", () => {
+test("the shared airline is the default pack, and an unknown id falls back to it", () => {
   expect(DEFAULT_VERTICAL).toBe("airlines");
-  expect(verticalById("airlines").displayName).toBe("AirGuard Airlines");
+  expect(verticalById("airlines").displayName).toBe(AIRLINE.name);
   expect(verticalById("no-such-pack").id).toBe("airlines");
   expect(verticalById(undefined).id).toBe("airlines");
   expect(VERTICALS.find((v) => v.id === "generic").displayName).toBe("Generic");
@@ -49,5 +50,7 @@ test("the airline run names no other brand, no bank and no earlier cast, in the 
   const { id: _id, cast, ...rest } = airline; // the cast ids (lena, mark) are token names; what a viewer reads is the names
   expect(JSON.stringify({ ...rest, cast: Object.values(cast) })).not.toMatch(RETIRED);
   for (const s of STORIES) expect(JSON.stringify(fillAll(s, airline)), s.id).not.toMatch(RETIRED);
-  expect(JSON.stringify(fillAll(STORIES[0], airline))).toContain("AirGuard Airlines");
+  const rendered = JSON.stringify(fillAll(STORIES[0], airline));
+  expect(rendered).toContain(AIRLINE.name);
+  expect(findRetiredNames(rendered)).toEqual([]);
 });
